@@ -1,0 +1,587 @@
+{
+  "com_port": "AUTO",
+  "resolution": "AUTO",
+  "capture_mode": "SCREEN",
+  "capture_card_index": 0,
+  "minimap_roi": {
+    "x": 8,
+    "y": 98,
+    "w": 212,
+    "h": 90
+  },
+  "captcha_roi": {
+    "x": 300,
+    "y": 180,
+    "w": 420,
+    "h": 300
+  },
+  "keys": {
+    "attack": "W",
+    "jump": "ALT",
+    "dash": "E",
+    "loot": "",
+    "buff_1": "",
+    "buff_2": ""
+  },
+  "thresholds": {
+    "dash_mode": "TELEPORT",
+    "patrol_min_x": 8,
+    "patrol_max_x": 92,
+    "min_attack_dist_pct": 0,
+    "max_attack_dist_pct": 16,
+    "min_attack_dist_px": 0,
+    "max_attack_dist_px": 195,
+    "auto_lock_platform": true,
+    "auto_escape_island": true,
+    "dash_gap_sec": 0.068,
+    "retreat_target_px": 160,
+    "upper_floor_dwell_sec": 28,
+    "upper_floor_idle_sec": 5,
+    "upper_floor_climb": true,
+    "attack_anim_sec": 0.38,
+    "tier_dwell_sec": 18,
+    "no_mob_dwell_sec": 1.8,
+    "buff_interval_sec": 140,
+    "red_is_stranger": false,
+    "stranger_pause": true,
+    "sound_alarm": true
+  },
+  "hotkeys": {
+    "start": "F1",
+    "stop": "F2"
+  },
+  "active_map": "map_1796091408034",
+  "map_profiles": {
+    "ham_mo_3": {
+      "name": "폐광3 (Hầm Mỏ 3 - Chuẩn 10 Phút Anh Bin)",
+      "minimap_roi": {
+        "x": 5,
+        "y": 79,
+        "w": 132,
+        "h": 107
+      },
+      "farm_mode": "VERTICAL_CYCLE",
+      "good_ropes": [
+        {
+          "x": 49.5,
+          "from_floor": 1,
+          "to_floor": 2,
+          "exit_side": "RIGHT",
+          "dash_chain": 1,
+          "exit_y": 61.5,
+          "exit_raw_y": 61.5,
+          "up_sec": 3.56,
+          "name": "Dây T1->T2 Phải (x=49.5%)"
+        },
+        {
+          "x": 80.1,
+          "from_floor": 1,
+          "to_floor": 1,
+          "exit_side": "LEFT",
+          "dash_chain": 1,
+          "exit_y": 80.6,
+          "exit_raw_y": 80.6,
+          "up_sec": 1.9,
+          "name": "Dây Hố Phải T1->T1 (x=80.1%)"
+        },
+        {
+          "x": 67.7,
+          "from_floor": 2,
+          "to_floor": 3,
+          "exit_side": "LEFT",
+          "dash_chain": 1,
+          "exit_y": 38.8,
+          "exit_raw_y": 57.3,
+          "up_sec": 2.45,
+          "name": "Dây T2 Phải->T3 Giữa (x=67.7%)"
+        },
+        {
+          "x": 16.7,
+          "from_floor": 2,
+          "to_floor": 3,
+          "exit_side": "RIGHT",
+          "dash_chain": 0,
+          "no_exit_jump": true,
+          "exit_y": 38.1,
+          "exit_raw_y": 56.6,
+          "up_sec": 3.55,
+          "name": "Dây T2 Trái->T3 Trái (x=16.7%)"
+        },
+        {
+          "x": 31.6,
+          "from_floor": 3,
+          "to_floor": 4,
+          "exit_side": "LEFT",
+          "dash_chain": 1,
+          "exit_y": 11.2,
+          "exit_raw_y": 29.7,
+          "up_sec": 3.06,
+          "name": "Dây T3->T4 Trái (x=31.6%)"
+        },
+        {
+          "x": 58.1,
+          "from_floor": 3,
+          "to_floor": 4,
+          "exit_side": "RIGHT",
+          "dash_chain": 1,
+          "exit_y": 21.1,
+          "exit_raw_y": 39.6,
+          "up_sec": 2.53,
+          "name": "Dây T3->T4 Phải (x=58.1%)"
+        }
+      ],
+      "color_rules": [
+        "MINER_ZOMBIE",
+        "FLY_EYE"
+      ],
+      "farm_zone": null,
+      "platforms": [
+        {
+          "id": "T4_L",
+          "name": "Tầng 4 Đỉnh Trái",
+          "x1": 4.5,
+          "x2": 39.5,
+          "y": 17.5,
+          "tier": 4,
+          "narrow": false,
+          "drop_x": 40.5,
+          "drop_dir": "RIGHT"
+        },
+        {
+          "id": "T4_R",
+          "name": "Tầng 4 Đỉnh Phải",
+          "x1": 57.5,
+          "x2": 97.5,
+          "y": 24.0,
+          "tier": 4,
+          "narrow": false,
+          "drop_x": 56.8,
+          "drop_dir": "LEFT"
+        },
+        {
+          "id": "T3_M",
+          "name": "Tầng 3 Dốc Giữa",
+          "x1": 10.5,
+          "x2": 64.8,
+          "y": 35.5,
+          "y_left": 30.0,
+          "y_right": 42.4,
+          "tier": 3,
+          "narrow": false,
+          "drop_x": 64.9,
+          "drop_left_x": 11.3,
+          "drop_dir": "RIGHT"
+        },
+        {
+          "id": "T2_L",
+          "name": "Tầng 2 Dưới Trái",
+          "x1": 4.5,
+          "x2": 32.5,
+          "y": 61.5,
+          "tier": 2,
+          "narrow": false,
+          "drop_x": 16.7,
+          "drop_dir": "RIGHT"
+        },
+        {
+          "id": "T2_R",
+          "name": "Tầng 2 Dưới Phải",
+          "x1": 50.0,
+          "x2": 97.5,
+          "y": 61.5,
+          "y_left": 61.5,
+          "y_right": 61.5,
+          "tier": 2,
+          "narrow": false,
+          "drop_x": 34.0,
+          "drop_dir": "LEFT"
+        },
+        {
+          "id": "T1_B",
+          "name": "Tầng 1 Đáy Hầm Mỏ",
+          "x1": 5.0,
+          "x2": 80.5,
+          "y": 87.5,
+          "y_left": 86.5,
+          "y_right": 90.5,
+          "tier": 1,
+          "narrow": false,
+          "drop_x": 49.5,
+          "drop_dir": "RIGHT"
+        }
+      ],
+      "ropes": [
+        {
+          "name": "Dây Cần Cẩu 1 (Lên T4 Trái x=31.6%)",
+          "x": 31.6,
+          "y_top": 11.2,
+          "y_bot": 41.5,
+          "from_tier": 3,
+          "to_tier": 4
+        },
+        {
+          "name": "Dây Cần Cẩu 2 (Lên T4 Phải x=58.1%)",
+          "x": 58.1,
+          "y_top": 21.1,
+          "y_bot": 52.0,
+          "from_tier": 3,
+          "to_tier": 4
+        },
+        {
+          "name": "Dây Cần Cẩu 3 (Lên T3 Giữa x=67.7%)",
+          "x": 67.7,
+          "y_top": 38.8,
+          "y_bot": 61.5,
+          "from_tier": 2,
+          "to_tier": 3
+        },
+        {
+          "name": "Dây Cần Cẩu 4 (Lên T3 Trái x=16.7%)",
+          "x": 16.7,
+          "y_top": 38.1,
+          "y_bot": 61.5,
+          "from_tier": 2,
+          "to_tier": 3
+        },
+        {
+          "name": "Dây Cần Cẩu 5 (Lên T2 Phải x=49.5%)",
+          "x": 49.5,
+          "y_top": 61.5,
+          "y_bot": 87.5,
+          "from_tier": 1,
+          "to_tier": 2
+        },
+        {
+          "name": "Dây Hố Phải T1 (x=80.1%)",
+          "x": 80.1,
+          "y_top": 80.6,
+          "y_bot": 94.5,
+          "from_tier": 1,
+          "to_tier": 1
+        }
+      ],
+      "obstacles": []
+    },
+    "rung_cay_chet_4": {
+      "name": "죽은나무의숲4 (Rừng Cây Chết 4 - Chuẩn 100%)",
+      "minimap_roi": {
+        "x": 8,
+        "y": 89,
+        "w": 168,
+        "h": 83
+      },
+      "color_rules": [
+        "ZOMBIE"
+      ],
+      "farm_mode": "VERTICAL_CYCLE",
+      "farm_zone": null,
+      "platforms": [
+        {
+          "id": "T4_L",
+          "name": "Bục Cao Trái (T4)",
+          "x1": 27.0,
+          "x2": 40.0,
+          "y": 17.5,
+          "tier": 4,
+          "narrow": true
+        },
+        {
+          "id": "T3_S",
+          "name": "Bục Bảng Gỗ (T3)",
+          "x1": 22.0,
+          "x2": 27.8,
+          "y": 38.0,
+          "tier": 3,
+          "narrow": true
+        },
+        {
+          "id": "T3_T",
+          "name": "Bục Bia Mộ (T3)",
+          "x1": 32.5,
+          "x2": 42.0,
+          "y": 38.6,
+          "tier": 3,
+          "narrow": true
+        },
+        {
+          "id": "T3_R",
+          "name": "Bục Phải Dài (Bãi Zombie T3)",
+          "x1": 56.2,
+          "x2": 88.5,
+          "y": 38.6,
+          "tier": 3,
+          "narrow": false
+        },
+        {
+          "id": "T2_C",
+          "name": "Đảo Giữa Nhỏ (T2)",
+          "x1": 43.0,
+          "x2": 50.8,
+          "y": 51.2,
+          "tier": 2,
+          "narrow": true
+        },
+        {
+          "id": "T1_L",
+          "name": "Tầng Đáy Trái-Giữa (T1)",
+          "x1": 5.5,
+          "x2": 52.0,
+          "y": 67.5,
+          "tier": 1,
+          "narrow": false
+        },
+        {
+          "id": "T1_R",
+          "name": "Tầng Đáy Giữa-Phải (T1)",
+          "x1": 50.0,
+          "x2": 95.0,
+          "y": 72.0,
+          "tier": 1,
+          "narrow": false
+        }
+      ],
+      "ropes": [
+        {
+          "name": "Dây Bục Cao Trái",
+          "x": 31.0,
+          "y_top": 17.5,
+          "y_bot": 38.0,
+          "from_tier": 3,
+          "to_tier": 4
+        },
+        {
+          "name": "Dây Bia Mộ",
+          "x": 38.2,
+          "y_top": 38.6,
+          "y_bot": 66.5,
+          "from_tier": 1,
+          "to_tier": 3
+        },
+        {
+          "name": "Dây Đảo Giữa",
+          "x": 46.8,
+          "y_top": 51.2,
+          "y_bot": 59.0,
+          "from_tier": 1,
+          "to_tier": 2
+        },
+        {
+          "name": "Dây Bục Phải Trái",
+          "x": 57.8,
+          "y_top": 38.6,
+          "y_bot": 71.5,
+          "from_tier": 1,
+          "to_tier": 3
+        },
+        {
+          "name": "Dây Bục Phải Giữa",
+          "x": 75.5,
+          "y_top": 38.6,
+          "y_bot": 71.5,
+          "from_tier": 1,
+          "to_tier": 3
+        }
+      ],
+      "obstacles": [
+        {
+          "name": "Hố Rơi Giữa Tầng 3",
+          "x1": 42.2,
+          "x2": 55.8,
+          "y1": 31.0,
+          "y2": 43.0
+        }
+      ]
+    },
+    "map_1796049936188": {
+      "name": "Chim cánh cụt",
+      "minimap_roi": {
+        "x": 8,
+        "y": 98,
+        "w": 212,
+        "h": 90
+      },
+      "farm_mode": "VERTICAL_CYCLE",
+      "farm_zone": null,
+      "obstacles": [],
+      "platforms": [
+        {
+          "name": "Bục Tầng 2 (Y=58.9%)",
+          "x1": 3.8,
+          "x2": 100.0,
+          "y": 58.9,
+          "tier": 2,
+          "narrow": false
+        }
+      ],
+      "ropes": []
+    },
+    "machonru_6": {
+      "name": "버섯의 성 - 마천루 6 (Chim Cánh Cụt)",
+      "minimap_roi": {
+        "x": 8,
+        "y": 98,
+        "w": 212,
+        "h": 90
+      },
+      "farm_mode": "CURRENT_PLAT",
+      "good_ropes": [],
+      "color_rules": [],
+      "farm_zone": null,
+      "platforms": [
+        {
+          "id": "T2_WALL",
+          "name": "Bục Tường Thành Quái",
+          "x1": 5.0,
+          "x2": 96.0,
+          "y": 54.0,
+          "tier": 2,
+          "narrow": false
+        },
+        {
+          "id": "T1_GROUND",
+          "name": "Sàn Đáy Tường Thành",
+          "x1": 8.0,
+          "x2": 92.0,
+          "y": 76.0,
+          "tier": 1,
+          "narrow": false
+        }
+      ],
+      "ropes": []
+    },
+    "map_1796091408034": {
+      "name": "Map CD",
+      "minimap_roi": {
+        "x": 8,
+        "y": 98,
+        "w": 212,
+        "h": 90
+      },
+      "farm_mode": "VERTICAL_CYCLE",
+      "farm_zone": null,
+      "obstacles": [],
+      "platforms": [
+        {
+          "name": "Bục Tầng 4 (Y=4.4%)",
+          "x1": 27.4,
+          "x2": 46.7,
+          "y": 4.4,
+          "tier": 4,
+          "narrow": false,
+          "y_left": 8.9,
+          "y_right": 4.4
+        },
+        {
+          "name": "Bục Tầng 4 (Y=4.4%)",
+          "x1": 52.8,
+          "x2": 71.7,
+          "y": 4.4,
+          "tier": 4,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 4 (Y=4.4%)",
+          "x1": 77.8,
+          "x2": 96.7,
+          "y": 4.4,
+          "tier": 4,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 4 (Y=7.2%)",
+          "x1": 12.7,
+          "x2": 20.3,
+          "y": 7.2,
+          "tier": 4,
+          "narrow": true
+        },
+        {
+          "name": "Bục Tầng 4 (Y=11.1%)",
+          "x1": 2.8,
+          "x2": 10.4,
+          "y": 11.1,
+          "tier": 4,
+          "narrow": true
+        },
+        {
+          "name": "Bục Tầng 4 (Y=26.7%)",
+          "x1": 2.4,
+          "x2": 20.3,
+          "y": 26.7,
+          "tier": 4,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 4 (Y=28.9%)",
+          "x1": 27.4,
+          "x2": 46.7,
+          "y": 28.9,
+          "tier": 4,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 4 (Y=28.9%)",
+          "x1": 52.4,
+          "x2": 66.5,
+          "y": 28.9,
+          "tier": 4,
+          "narrow": true
+        },
+        {
+          "name": "Bục Tầng 4 (Y=28.9%)",
+          "x1": 72.6,
+          "x2": 100.0,
+          "y": 28.9,
+          "tier": 4,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 2 (Y=62.2%)",
+          "x1": 2.4,
+          "x2": 100.0,
+          "y": 62.2,
+          "tier": 2,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 2 (Y=76.7%)",
+          "x1": 8.5,
+          "x2": 25.5,
+          "y": 76.7,
+          "tier": 2,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 2 (Y=77.8%)",
+          "x1": 32.5,
+          "x2": 42.0,
+          "y": 77.8,
+          "tier": 2,
+          "narrow": true
+        },
+        {
+          "name": "Bục Tầng 2 (Y=77.8%)",
+          "x1": 47.6,
+          "x2": 66.0,
+          "y": 77.8,
+          "tier": 2,
+          "narrow": false
+        },
+        {
+          "name": "Bục Tầng 2 (Y=77.8%)",
+          "x1": 72.6,
+          "x2": 92.0,
+          "y": 77.8,
+          "tier": 2,
+          "narrow": false
+        }
+      ],
+      "ropes": []
+    }
+  },
+  "telegram": {
+    "bot_token": "",
+    "chat_id": "",
+    "enabled": false
+  }
+}

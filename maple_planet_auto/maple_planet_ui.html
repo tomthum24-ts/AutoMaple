@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>MAPLE PLANET (NEXON KR) - AI AUTO & RADAR CHỐNG BAN</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --border: #23304d;
+      --accent: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 14px 20px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .title { font-size: 20px; font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+    .badge { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-err { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+    .grid-main { display: grid; grid-template-columns: 1.38fr 1fr; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    }
+    .card h3 { font-size: 15px; color: #38bdf8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; transition: 0.15s; font-size: 14px; color: #fff;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-start { background: linear-gradient(135deg, #059669, #10b981); font-size: 16px; padding: 13px 26px; }
+    .btn-stop { background: linear-gradient(135deg, #dc2626, #ef4444); font-size: 16px; padding: 13px 26px; }
+    .btn-green { background: #059669; border: 1px solid #10b981; }
+    .btn-blue { background: #2563eb; }
+    .btn-amber { background: #d97706; }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: #0f172a; border: 1px solid #1e293b; padding: 10px; border-radius: 8px; text-align: center; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .preview-box {
+      width: 100%; background: #000; border-radius: 8px; overflow: hidden;
+      border: 1px solid #334155; text-align: center;
+    }
+    .preview-box img { width: 100%; max-height: 430px; object-fit: contain; display: block; margin: 0 auto; }
+    .kr-btn {
+      width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+      color: #f8fafc; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .kr-btn:hover { border-color: var(--accent); background: #26354d; }
+    .kr-text { font-weight: 700; color: #fde047; font-size: 15px; }
+    .vi-text { font-size: 12px; color: #94a3b8; }
+    .captcha-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-cell {
+      padding: 10px; background: #1e293b; border: 1px solid #3b82f6;
+      border-radius: 6px; color: #60a5fa; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .grid-cell:hover { background: #2563eb; color: #fff; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .form-item label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .form-item input {
+      width: 100%; padding: 7px 8px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 6px; color: #fff; font-weight: 600; font-size: 13px;
+    }
+    .log-box {
+      height: 190px; overflow-y: auto; background: #090d16; border: 1px solid #1e293b;
+      border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 12px;
+    }
+    .log-line { margin-bottom: 5px; border-bottom: 1px dashed #1e293b; padding-bottom: 3px; }
+    .log-ALERT { color: #f87171; font-weight: 700; }
+    .log-WARN { color: #fbbf24; }
+    .log-INFO { color: #34d399; }
+  </style>
+</head>
+<body>
+
+  <video id="hidden-video" autoplay playsinline muted style="display:none;"></video>
+  <canvas id="hidden-canvas" style="display:none;"></canvas>
+
+  <div class="header">
+    <div>
+      <div class="title">🍁 MAPLE PLANET (NEXON KR) — MAP 폐광3 / 죽은나무의숲4 (NIGHT WALKER W + ALT/E)</div>
+      <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+        Phần cứng: <span id="hw-info" style="color: #38bdf8; font-weight: 700;">Đang kiểm tra...</span>
+        | Lệnh đã gửi: <span id="hw-count">0</span>
+        | Bục đang đứng: <span id="plat-name" style="color: #34d399; font-weight: 700;">-</span>
+      </div>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <label style="font-size: 12px; color: var(--muted);">Độ phân giải
+        <select id="res-select" onchange="setResolution(this.value)"
+          style="margin-left: 6px; padding: 8px 10px; background: #0f172a; color: #fde047; border: 1px solid #334155; border-radius: 8px; font-weight: 700;">
+          <option value="AUTO">🔄 AUTO (Tự nhận diện màn hình)</option>
+          <option value="1280x720">1280 x 720 (HD)</option>
+        </select>
+      </label>
+      <button class="btn btn-dark" onclick="startScreenShare()" title="Dự phòng khi Windows chặn chụp ảnh trực tiếp">🔄 Chia sẻ qua Trình duyệt (Dự phòng)</button>
+      <span id="status-badge" class="badge badge-err">ĐANG DỪNG</span>
+      <button class="btn btn-start" onclick="startAuto()">▶️ BẬT AUTO FARM (F1)</button>
+      <button class="btn btn-stop" onclick="stopAuto()">⏹️ DỪNG KHẨN CẤP (F2)</button>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <!-- CỘT TRÁI: CAMERA AI & ĐIỀU KHIỂN PHẦN CỨNG -->
+    <div>
+      <div class="card">
+        <h3>👁️ Mắt Thần AI: Khóa Mục Tiêu Zombie, Đo Cự Ly Ném W & 7 Bục + 5 Dây Leo [죽은나무의숲4]</h3>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Vị trí & Bục Đang Đứng</div>
+            <div class="stat-val" id="pos-val" style="color: #fde047;">X: 48% | Y: 45.7%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Quái Zombie Phát Hiện</div>
+            <div class="stat-val" id="mob-val" style="color: #f87171;">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Biên Bục An Toàn (Minimap)</div>
+            <div class="stat-val" id="stranger-val" style="color: #34d399; font-size: 15px;">X: 45%..48%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Hành Động Kiting / Farm</div>
+            <div class="stat-val" id="mode-val" style="color: #60a5fa; font-size: 13px;">-</div>
+          </div>
+        </div>
+
+        <!-- THANH CHỌN MAP & CHẾ ĐỘ CÀY CHUYÊN BIỆT CHO 죽은나무의숲4 -->
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: #0f172a; padding: 8px 12px; border-radius: 8px; border: 1px solid #1e293b; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: #fde047; font-weight: 700;">🗺️ Bản Đồ:</span>
+          <select id="map-select" onchange="selectMap(this.value)" style="padding: 6px 10px; background: #1e293b; color: #fff; border: 1px solid #3b82f6; border-radius: 6px; font-weight: 700;">
+            <option value="ham_mo_3">폐광3 (Hầm Mỏ 3)</option>
+            <option value="rung_cay_chet_4">죽은나무의숲4 (Rừng Cây Chết 4)</option>
+          </select>
+          <button class="btn btn-blue" style="padding: 6px 10px; font-size: 12px;" onclick="scanMap()">🔍 Quét Bục Map Này</button>
+          <button class="btn btn-green" style="padding: 6px 10px; font-size: 12px;" onclick="resetMapPreset()">🎯 Nạp Chuẩn Map Đang Chọn</button>
+          <button class="btn btn-amber" style="padding: 6px 10px; font-size: 12px;" onclick="createNewMap()">➕ Tạo Map Mới</button>
+          <span id="plat-count" style="font-size: 12px; color: #38bdf8; margin-left: auto;">7 Bục | 5 Dây</span>
+        </div>
+
+        <!-- THANH GOOGLE CLOUD / GMAIL LƯU KHÓA CỨNG TỌA ĐỘ LEO DÂY -->
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; background: #0c192c; padding: 7px 12px; border-radius: 8px; border: 1px solid #0284c7; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: #38bdf8; font-weight: 700;">☁️ Gmail / Google Cloud:</span>
+          <input id="cloud-email" placeholder="Nhập Gmail lưu Cloud của anh Bin" value="barnojohna@gmail.com" style="padding: 5px 9px; background: #0f172a; color: #f8fafc; border: 1px solid #38bdf8; border-radius: 6px; font-size: 12px; width: 225px;" />
+          <button class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;" onclick="saveCloudBackup()">☁️ Lưu Khóa Tọa Độ Dây Lên Cloud</button>
+          <button class="btn btn-green" style="padding: 5px 10px; font-size: 12px;" onclick="restoreCloudBackup()">📥 Khôi Phục Tọa Độ Từ Cloud</button>
+          <span id="cloud-status" style="font-size: 11px; color: #34d399; margin-left: auto;">🔒 Đã khóa cứng 6 dây &amp; Vòng Tuần Hoàn 10 bước 폐광3 (Google Drive)</span>
+        </div>
+
+        <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 10px; background: #090d16; padding: 8px 12px; border-radius: 8px; border: 1px solid #23304d; flex-wrap: wrap;">
+          <span style="font-size: 12px; color: #34d399; font-weight: 700;">⚡ Chế Độ Cày [죽은나무의숲4]:</span>
+          <button class="btn btn-green" style="padding: 5px 10px; font-size: 12px;" onclick="setFarmMode('VERTICAL_CYCLE')">🔄 Chạy Vòng Tầng (Lên ⇄ Xuống)</button>
+          <button class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;" onclick="setFarmMode('T3_SLOPE')">⛰️ Chỉ Tầng 3 Dốc Giữa (폐광3)</button>
+          <button class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;" onclick="setFarmMode('RIGHT_LONG_PLAT')">🧟 Chỉ Bục Phải Dài (X: 56%..88%)</button>
+          <button class="btn btn-amber" style="padding: 5px 10px; font-size: 12px;" onclick="setFarmMode('BOTTOM_FLOOR')">❄️ Chỉ Tầng Đáy Dài (X: 6%..94%)</button>
+          <button class="btn btn-dark" style="padding: 5px 10px; font-size: 12px;" onclick="setFarmMode('CURRENT_PLAT')">🔒 Khóa Bục Hiện Tại</button>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+          <button id="learn-btn" class="btn btn-amber" style="padding:6px 10px; font-size:12px;" onclick="toggleLearn()">📸 Học Quái (đóng băng hình, kéo khung ôm sát 1 con quái)</button>
+          <button class="btn btn-dark" style="padding:6px 10px; font-size:12px;" onclick="clearMobs()">🧹 Xóa mẫu quái map này</button>
+          <span id="tpl-count" style="font-size:12px; color:#38bdf8;">Mẫu quái: 0</span>
+          <span id="learn-hint" style="font-size:12px; color:#fde047;"></span>
+        </div>
+        <div class="preview-box" style="position:relative;">
+          <canvas id="live-stream-canvas" width="1280" height="720" style="width:100%; max-height:430px; object-fit:contain; display:none; margin:0 auto;"></canvas>
+          <img id="live-preview" src="/api/preview.jpg" alt="Screen Preview" draggable="false" />
+          <div id="fps-badge" style="position:absolute; top:8px; right:10px; background:rgba(15,23,42,0.82); color:#34d399; border:1px solid #10b981; border-radius:6px; padding:3px 8px; font-size:11px; font-weight:700; pointer-events:none;">⚡ LIVE 60 FPS</div>
+          <div id="sel-box" style="position:absolute; border:2px dashed #f0f; background:rgba(255,0,255,0.15); display:none; pointer-events:none;"></div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+          <button class="btn btn-dark" onclick="startScreenShare()" title="Dự phòng khi Windows chặn chụp ảnh trực tiếp">🔄 Chia sẻ qua Trình duyệt (Dự phòng)</button>
+          <button class="btn btn-blue" onclick="testHw('PING')">🔌 Kiểm tra Mạch Leonardo</button>
+          <button class="btn btn-amber" onclick="testHw('MOUSE_WIGGLE')">🖱️ Test Chuột Đường Cong Bezier</button>
+          <button class="btn btn-dark" onclick="testKey('W')">⌨️ Test Phóng Phi Tiêu [W] (sau 2s)</button>
+          <button class="btn btn-amber" onclick="testHw2('TEST_DASH','RIGHT')">🧪 Test ALT+E → PHẢI (sau 3s)</button>
+          <button class="btn btn-amber" onclick="testHw2('TEST_DASH','LEFT')">🧪 Test ALT+E → TRÁI (sau 3s)</button>
+          <button class="btn btn-dark" onclick="testHw('ALARM')">🚨 Test Còi Báo Động Radar</button>
+          <button class="btn btn-dark" onclick="reconnectHw()">🔄 Quét lại cổng COM</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📜 Nhật Ký Hoạt Động & Cảnh Báo Radar (Real-time Logs)</h3>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: TRẢ LỜI TIẾNG HÀN 1-CLICK, GIẢI CAPTCHA CLICK & CẤU HÌNH -->
+    <div>
+      <div class="card">
+        <h3>⚙️ Cấu Hình Skill W, Lướt ALT+E Giãn Cự Ly & Bục Đứng</h3>
+        <div class="form-grid">
+          <div class="form-item"><label>Skill chính (farm)</label><input id="k-attack" value="W" /></div>
+          <div class="form-item"><label>Bay lên (Alt)</label><input id="k-jump" value="ALT" /></div>
+          <div class="form-item"><label>Lướt nhanh (E)</label><input id="k-dash" value="E" /></div>
+          <div class="form-item"><label>Nhặt đồ (trống = pet nhặt)</label><input id="k-loot" value="" /></div>
+          <div class="form-item"><label>Quái ÁP SÁT dưới (px) = ALT+E lùi</label><input id="th-minpx" type="number" value="120" title="Quái vào gần hơn 165px sẽ tự ALT+E lướt giãn khoảng cách để không bị đấm gần" /></div>
+          <div class="form-item"><label>Tầm phóng W tối đa (px)</label><input id="th-maxpx" type="number" value="430" /></div>
+          <div class="form-item"><label>Cày mỗi tầng tối đa (giây)</label><input id="th-dwell" type="number" value="25" /></div>
+          <div class="form-item"><label>Hết quái đổi tầng sau (giây)</label><input id="th-nomob" type="number" value="6" /></div>
+          <div class="form-item"><label>Biên Trái Map (%)</label><input id="th-minx" type="number" value="8" /></div>
+          <div class="form-item"><label>Biên Phải Map (%)</label><input id="th-maxx" type="number" value="92" /></div>
+          <div class="form-item"><label>Phím tắt CHẠY auto</label><input id="hk-start" value="F1" /></div>
+          <div class="form-item"><label>Phím tắt DỪNG auto</label><input id="hk-stop" value="F2" /></div>
+          <div class="form-item"><label>Lùi ALT+E tới khi cách quái (px)</label><input id="th-retreat" type="number" value="220" /></div>
+          <div class="form-item"><label>Trễ giữa ALT và E (giây)</label><input id="th-gap" type="number" step="0.01" value="0.12" /></div>
+          <div class="form-item"><label>Chờ animation ném W (giây)</label><input id="th-anim" type="number" step="0.05" value="0.5" /></div>
+          <div class="form-item"><label>Buff 1 (trống = tắt)</label><input id="k-b1" value="" /></div>
+          <div class="form-item"><label>Buff 2 (trống = tắt)</label><input id="k-b2" value="" /></div>
+          <div class="form-item"><label>Chu kỳ Buff (giây)</label><input id="th-buff" type="number" value="140" /></div>
+        </div>
+        <label style="font-size: 12px; color: #34d399; display: block; margin-bottom: 6px; font-weight: 600;">
+          <input type="checkbox" id="th-lockplat" checked /> Tự động khóa biên Trái/Phải theo Bục Đứng dưới chân nhân vật (chống rơi xuống hố)
+        </label>
+        <label style="font-size: 12px; color: #38bdf8; display: block; margin-bottom: 6px; font-weight: 600;">
+          <input type="checkbox" id="th-escapeisland" checked /> Tự động ALT+E nhảy thoát khỏi Đảo Nhỏ (như Đảo Giữa T2) sang Bãi Zombie chính
+        </label>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 10px;">
+          <input type="checkbox" id="th-redstranger" /> Coi chấm đỏ trên Minimap là NGƯỜI LẠ (báo động + tạm dừng).
+        </label>
+
+        <div style="display: none; background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; margin-bottom: 10px;">
+          <div style="font-size: 12px; color: #fde047; font-weight: 700; margin-bottom: 6px;">
+            🧱 Tùy Chỉnh Thêm Vùng Cày (Farm Zone) hoặc Vật Cản / Hố Cấm (% trên Minimap):
+          </div>
+          <div class="form-grid">
+            <div class="form-item"><label>Từ X1 (%)</label><input id="z-x1" type="number" value="56" /></div>
+            <div class="form-item"><label>Đến X2 (%)</label><input id="z-x2" type="number" value="88" /></div>
+            <div class="form-item"><label>Từ Y1 (%)</label><input id="z-y1" type="number" value="28" /></div>
+            <div class="form-item"><label>Đến Y2 (%)</label><input id="z-y2" type="number" value="44" /></div>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="btn btn-green" style="padding: 6px 10px; font-size: 12px;" onclick="setFarmZone()">🟢 Đặt Làm Bục Cày Cố Định</button>
+            <button class="btn btn-stop" style="padding: 6px 10px; font-size: 12px;" onclick="addObstacle()">🔴 Thêm Làm Vật Cản / Hố Cấm</button>
+            <button class="btn btn-dark" style="padding: 6px 10px; font-size: 12px;" onclick="clearZones()">🧹 Xóa Vùng Cày Tùy Chỉnh</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 12px; display: none;">📐 Tọa Độ Khung Nhìn (Minimap ROI & Telegram)</h3>
+        <div class="form-grid" style="display: none;">
+          <div class="form-item"><label>Minimap X</label><input id="mm-x" type="number" value="8" /></div>
+          <div class="form-item"><label>Minimap Y</label><input id="mm-y" type="number" value="89" /></div>
+          <div class="form-item"><label>Minimap Rộng (W)</label><input id="mm-w" type="number" value="168" /></div>
+          <div class="form-item"><label>Minimap Cao (H)</label><input id="mm-h" type="number" value="83" /></div>
+        </div>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr; display: none;">
+          <div class="form-item"><label>Telegram Bot Token</label><input id="tg-token" placeholder="Nhập token nếu muốn báo về ĐT" /></div>
+          <div class="form-item"><label>Telegram Chat ID</label><input id="tg-chat" placeholder="Chat ID của anh Bin" /></div>
+        </div>
+        <button class="btn btn-blue" style="width: 100%; margin-top: 6px;" onclick="saveConfig()">💾 LƯU CẤU HÌNH</button>
+      </div>
+
+      <div class="card">
+        <h3>🗣️ 1-Click Trả Lời Nhanh Tiếng Hàn (Khi Người Hàn Vào Bãi Hỏi)</h3>
+        <div id="kr-list"></div>
+      </div>
+
+      <div class="card" style="display: none;">
+        <h3>🎯 Bàn Phím Click Giải "Captcha Đuổi / Chọn Hình" (Chuột Bezier Phần Cứng)</h3>
+        <div class="captcha-grid" id="captcha-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let configLoaded = false;
+    let screenStream = null;
+    let streamTimer = null;
+    let streamWorker = null;
+    let uploadingFrame = false;
+    let isDirectVideoStream = false;
+    let directVideoRafId = null;
+    let directFpsCount = 0;
+    let directFpsLast = performance.now();
+    let aiUploadFpsCount = 0;
+    let aiUploadFpsVal = 0;
+    let latestHud = {
+      player_pos: { detected: false, x_pct: 0, y_pct: 0 },
+      player_screen: { detected: false, x: 640, y: 360 },
+      screen_monsters: [],
+      locked_target: null,
+      current_plat_name: '-',
+      last_throw_dir: '',
+      active_profile: null,
+      minimap_roi: { x: 8, y: 89, w: 168, h: 83 },
+      min_attack_dist_px: 165
+    };
+
+    function drawHudOnCanvas(ctx, tw, th) {
+      const sx = tw / 1280, sy = th / 720;
+      const mm = latestHud.minimap_roi || { x: 8, y: 89, w: 168, h: 83 };
+      const mx = Math.round(mm.x * sx), my = Math.round(mm.y * sy);
+      const mw = Math.round(mm.w * sx), mh = Math.round(mm.h * sy);
+
+      // 1. Khung Minimap
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#00ff00';
+      ctx.strokeRect(mx, my, mw, mh);
+
+      // 2. Bục đứng & Dây leo trên Minimap
+      const prof = latestHud.active_profile;
+      if (prof) {
+        for (const p of (prof.platforms || [])) {
+          const px1 = mx + (p.x1 / 100.0) * mw;
+          const px2 = mx + (p.x2 / 100.0) * mw;
+          const py1 = my + ((p.y_left !== undefined ? p.y_left : p.y) / 100.0) * mh;
+          const py2 = my + ((p.y_right !== undefined ? p.y_right : p.y) / 100.0) * mh;
+          ctx.strokeStyle = p.narrow ? '#ffd700' : '#00ffff';
+          ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
+        }
+        ctx.strokeStyle = '#ffa500';
+        for (const rp of (prof.ropes || [])) {
+          const rx = mx + (rp.x / 100.0) * mw;
+          const ry1 = my + (rp.y_top / 100.0) * mh;
+          const ry2 = my + (rp.y_bot / 100.0) * mh;
+          ctx.beginPath(); ctx.moveTo(rx, ry1); ctx.lineTo(rx, ry2); ctx.stroke();
+        }
+      }
+
+      // Chấm vàng nhân vật trên Minimap
+      const ppos = latestHud.player_pos;
+      if (ppos && ppos.detected) {
+        const pmx = mx + (ppos.x_pct / 100.0) * mw;
+        const pmy = my + (ppos.y_pct / 100.0) * mh;
+        ctx.fillStyle = '#ffff00';
+        ctx.beginPath(); ctx.arc(pmx, pmy, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 3. Khung Nhân Vật & Vạch Cự Ly An Toàn trên màn hình
+      const ps = latestHud.player_screen;
+      const minDist = Math.round((latestHud.min_attack_dist_px || 165) * sx);
+      if (ps && ps.detected) {
+        const pxs = Math.round(ps.x * sx), pys = Math.round(ps.y * sy);
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pxs - Math.round(32 * sx), pys - Math.round(45 * sy), Math.round(64 * sx), Math.round(75 * sy));
+        ctx.font = 'bold 13px Consolas, sans-serif';
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`PLAYER (${latestHud.current_plat_name || '-'})`, Math.max(10, pxs - 75), Math.max(18, pys - 50));
+
+        ctx.strokeStyle = '#ffc800';
+        for (const sgn of [-1, 1]) {
+          const kx = pxs + sgn * minDist;
+          if (kx >= 0 && kx < tw) {
+            ctx.beginPath(); ctx.moveTo(kx, pys - Math.round(45 * sy)); ctx.lineTo(kx, pys + Math.round(25 * sy)); ctx.stroke();
+          }
+        }
+        if (latestHud.last_throw_dir === 'LEFT' || latestHud.last_throw_dir === 'RIGHT') {
+          ctx.fillStyle = '#ff00ff';
+          ctx.fillText(`NEM W ${latestHud.last_throw_dir}`, Math.max(10, pxs - 45), Math.max(16, pys - 66));
+        }
+      }
+
+      // 4. Khung Khóa Mục Tiêu Quái
+      const mobs = latestHud.screen_monsters || [];
+      for (const m of mobs) {
+        const bx = Math.round(m.x * sx), by = Math.round(m.y * sy);
+        const bw = Math.round(m.w * sx), bh = Math.round(m.h * sy);
+        const mcx = Math.round(m.cx * sx), mcy = Math.round(m.cy * sy);
+        const col = m.dist_px < 165 ? '#ff3333' : (m.same_floor ? '#34d399' : '#ffa500');
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.font = 'bold 13px Consolas, sans-serif';
+        ctx.fillStyle = col;
+        const lbl = `${m.type || 'MOB'} dx=${m.dx >= 0 ? '+' : ''}${m.dx}px` + (m.same_floor ? ' [CUNG TANG]' : ' [KHAC TANG]');
+        ctx.fillText(lbl, Math.max(10, bx - 15), Math.max(18, by - 6));
+        if (ps && ps.detected) {
+          ctx.beginPath();
+          ctx.moveTo(Math.round(ps.x * sx), Math.round(ps.y * sy));
+          ctx.lineTo(mcx, mcy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function renderDirectVideoLoop() {
+      if (!isDirectVideoStream) return;
+      const video = document.getElementById('hidden-video');
+      const liveCanvas = document.getElementById('live-stream-canvas');
+      const liveImg = document.getElementById('live-preview');
+      if (!learnMode && video && video.readyState >= 2) {
+        if (liveCanvas.style.display !== 'block') liveCanvas.style.display = 'block';
+        if (liveImg.style.display !== 'none') liveImg.style.display = 'none';
+        const tw = 1280, th = 720;
+        if (liveCanvas.width !== tw) liveCanvas.width = tw;
+        if (liveCanvas.height !== th) liveCanvas.height = th;
+        const ctx = liveCanvas.getContext('2d', { alpha: false });
+        ctx.drawImage(video, 0, 0, tw, th);
+        drawHudOnCanvas(ctx, tw, th);
+
+        directFpsCount++;
+        const now = performance.now();
+        if (now - directFpsLast >= 1000) {
+          const vFps = Math.round((directFpsCount * 1000) / (now - directFpsLast));
+          aiUploadFpsVal = Math.round((aiUploadFpsCount * 1000) / (now - directFpsLast));
+          const badge = document.getElementById('fps-badge');
+          if (badge) badge.innerText = `⚡ VIDEO ${vFps} FPS | AI ${aiUploadFpsVal} FPS`;
+          directFpsCount = 0;
+          aiUploadFpsCount = 0;
+          directFpsLast = now;
+        }
+      }
+      directVideoRafId = requestAnimationFrame(renderDirectVideoLoop);
+    }
+
+    async function startScreenShare() {
+      try {
+        if (screenStream) {
+          screenStream.getTracks().forEach(t => t.stop());
+        }
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            frameRate: { ideal: 60, max: 60 },
+            width: { ideal: 1280, max: 1280 },
+            height: { ideal: 720, max: 720 }
+          },
+          audio: false
+        });
+        const video = document.getElementById('hidden-video');
+        video.srcObject = screenStream;
+        await video.play();
+
+        isDirectVideoStream = true;
+        if (directVideoRafId) cancelAnimationFrame(directVideoRafId);
+        directFpsLast = performance.now();
+        directFpsCount = 0;
+        aiUploadFpsCount = 0;
+        directVideoRafId = requestAnimationFrame(renderDirectVideoLoop);
+
+        const vTrack = screenStream.getVideoTracks()[0];
+        if (vTrack) {
+          vTrack.onended = () => {
+            isDirectVideoStream = false;
+            if (directVideoRafId) { cancelAnimationFrame(directVideoRafId); directVideoRafId = null; }
+            document.getElementById('live-stream-canvas').style.display = 'none';
+            document.getElementById('live-preview').style.display = 'block';
+            refreshPreview();
+          };
+        }
+
+        if (streamTimer) { clearInterval(streamTimer); streamTimer = null; }
+        if (streamWorker) { streamWorker.terminate(); streamWorker = null; }
+        try {
+          const blob = new Blob(['setInterval(() => postMessage(1), 24);'], { type: 'application/javascript' });
+          streamWorker = new Worker(URL.createObjectURL(blob));
+          streamWorker.onmessage = () => captureAndUploadFrame();
+        } catch (_) {
+          streamTimer = setInterval(captureAndUploadFrame, 24);
+        }
+      } catch (e) {
+        alert('Anh chọn Cửa sổ Game hoặc Toàn màn hình rồi bấm Share nhé!');
+      }
+    }
+
+    function captureAndUploadFrame() {
+      if (uploadingFrame) return;
+      const video = document.getElementById('hidden-video');
+      if (!video || video.readyState < 2) return;
+      uploadingFrame = true;
+      try {
+        const canvas = document.getElementById('hidden-canvas');
+        const tw = 1280, th = 720;
+        if (canvas.width !== tw) canvas.width = tw;
+        if (canvas.height !== th) canvas.height = th;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.drawImage(video, 0, 0, tw, th);
+        canvas.toBlob(async (blob) => {
+          try {
+            if (blob) {
+              const r = await fetch('/api/upload_frame_bin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'image/jpeg' },
+                body: blob
+              });
+              const hud = await r.json();
+              if (hud && hud.ok) {
+                aiUploadFpsCount++;
+                latestHud.player_pos = hud.player_pos || latestHud.player_pos;
+                latestHud.player_screen = hud.player_screen || latestHud.player_screen;
+                latestHud.screen_monsters = hud.screen_monsters || [];
+                latestHud.locked_target = hud.locked_target;
+                latestHud.current_plat_name = hud.current_plat_name || '-';
+                latestHud.last_throw_dir = hud.last_throw_dir || '';
+                const p = latestHud.player_pos;
+                document.getElementById('pos-val').innerText = p.detected
+                  ? `X:${p.x_pct}% Y:${p.y_pct}% (${latestHud.current_plat_name || ''})`
+                  : `Đang tìm chấm vàng...`;
+                if (latestHud.screen_monsters.length > 0) {
+                  const m0 = latestHud.screen_monsters[0];
+                  document.getElementById('mob-val').innerText = `${hud.mob_count ?? latestHud.screen_monsters.length} Zombie (dx=${m0.dx > 0 ? '+' : ''}${m0.dx}px)`;
+                } else {
+                  document.getElementById('mob-val').innerText = `0 Zombie`;
+                }
+                if (hud.playbook) document.getElementById('mode-val').innerText = hud.playbook;
+              }
+            }
+          } catch (_) {
+          } finally {
+            uploadingFrame = false;
+          }
+        }, 'image/jpeg', 0.65);
+      } catch (e) {
+        uploadingFrame = false;
+      }
+    }
+
+    function initGrid() {
+      const rows = ['A', 'B', 'C', 'D'];
+      const container = document.getElementById('captcha-grid');
+      let html = '';
+      for (let r of rows) {
+        for (let c = 1; c <= 4; c++) {
+          const cell = `${r}${c}`;
+          html += `<button class="grid-cell" onclick="clickGrid('${cell}')">Ô ${cell}</button>`;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        const resSel = document.getElementById('res-select');
+        const autoLbl = (data.detected_monitor_res || data.detected_game_res)
+          ? `🔄 AUTO (Màn: ${data.detected_monitor_res || 'Tự nhận'} | Game: ${data.detected_game_res || 'Tự nhận'} → Chuẩn 1280x720)`
+          : `🔄 AUTO (Tự nhận diện màn hình → Chuẩn 1280x720)`;
+        if (data.resolution_options && resSel.options.length !== data.resolution_options.length) {
+          resSel.innerHTML = data.resolution_options.map(r =>
+            r === 'AUTO' ? `<option value="AUTO">${autoLbl}</option>` : `<option value="${r}">${r.replace('x', ' x ')} (→ Chuẩn 1280x720)</option>`
+          ).join('');
+        } else if (resSel.options.length > 0 && resSel.options[0].value === 'AUTO' && resSel.options[0].text !== autoLbl) {
+          resSel.options[0].text = autoLbl;
+        }
+        if (document.activeElement !== resSel) resSel.value = data.resolution || 'AUTO';
+
+        document.getElementById('hw-info').innerText = data.hw_info;
+        document.getElementById('hw-count').innerText = data.total_commands;
+        document.getElementById('tpl-count').innerText = `Mẫu quái: ${data.templates ?? 0}`;
+        document.getElementById('plat-name').innerText = data.current_plat_name || '-';
+
+        const badge = document.getElementById('status-badge');
+        if (data.captcha_detected) {
+          badge.className = 'badge badge-err';
+          badge.innerText = '🚨 CÓ CAPTCHA! ĐANG PHÁT BÍP BÍP (Hãy giải Captcha để tiếp tục)';
+          startWebCaptchaBeep();
+        } else {
+          stopWebCaptchaBeep();
+          if (data.running) {
+            badge.className = 'badge badge-ok';
+            if (data.paused_by_radar) badge.innerText = '⏸️ TẠM DỪNG (CÓ NGƯỜI LẠ)';
+            else if (data.start_in > 0) { badge.className = 'badge badge-warn'; badge.innerText = `⏳ Chuẩn bị chạy (${data.start_in}s) - Click vào Game`; }
+            else if (!data.frame_live) { badge.className = 'badge badge-err'; badge.innerText = '⏸️ Đang tìm cửa sổ game trên Windows...'; }
+            else badge.innerText = '🟢 ĐANG CHẠY AUTO';
+          } else {
+            badge.className = 'badge badge-err';
+            badge.innerText = '⏹️ ĐANG DỪNG';
+          }
+        }
+
+        const p = data.player_pos;
+        latestHud.player_pos = p || latestHud.player_pos;
+        latestHud.player_screen = data.player_screen || latestHud.player_screen;
+        latestHud.screen_monsters = data.screen_monsters || [];
+        latestHud.locked_target = data.locked_target;
+        latestHud.current_plat_name = data.current_plat_name || '-';
+        latestHud.last_throw_dir = data.last_throw_dir || '';
+        if (data.active_profile) latestHud.active_profile = data.active_profile;
+        if (data.config && data.config.minimap_roi) latestHud.minimap_roi = data.config.minimap_roi;
+        if (data.config && data.config.thresholds) latestHud.min_attack_dist_px = data.config.thresholds.min_attack_dist_px || 165;
+
+        document.getElementById('pos-val').innerText = p.detected
+          ? `X:${p.x_pct}% Y:${p.y_pct}% (${data.current_plat_name || ''})`
+          : `Đang tìm chấm vàng...`;
+
+        const stEl = document.getElementById('stranger-val');
+        if (data.screen_monsters && data.screen_monsters.length > 0) {
+          const m0 = data.screen_monsters[0];
+          document.getElementById('mob-val').innerText = `${data.mob_count} Zombie (dx=${m0.dx > 0 ? '+' : ''}${m0.dx}px)`;
+        } else {
+          document.getElementById('mob-val').innerText = `${data.mob_count} Zombie`;
+        }
+
+        document.getElementById('mode-val').innerText = data.playbook;
+        if (data.safe_bounds) {
+          stEl.style.color = '#34d399';
+          stEl.innerText = `X: ${data.safe_bounds.min_x}% .. ${data.safe_bounds.max_x}%`;
+        }
+        if (data.active_profile) {
+          const nPlat = (data.active_profile.platforms || []).length;
+          const nRopes = (data.active_profile.ropes || []).length;
+          const fMode = data.active_profile.farm_mode || 'VERTICAL_CYCLE';
+          document.getElementById('plat-count').innerText = `Bục: ${nPlat} | Dây: ${nRopes} | Mode: ${fMode}`;
+        }
+        const mapSel = document.getElementById('map-select');
+        if (data.map_list && mapSel.options.length !== data.map_list.length) {
+          mapSel.innerHTML = data.map_list.map(m => `<option value="${m.id}">${m.name} (${m.platforms} bục, ${m.ropes} dây)</option>`).join('');
+        }
+        if (document.activeElement !== mapSel && data.active_map) {
+          mapSel.value = data.active_map;
+        }
+
+        const logBox = document.getElementById('log-box');
+        logBox.innerHTML = data.logs.map(l =>
+          `<div class="log-line log-${l.level}">[${l.time}] ${l.msg}</div>`
+        ).join('');
+
+        if (!configLoaded && data.quick_replies) {
+          const krBox = document.getElementById('kr-list');
+          krBox.innerHTML = data.quick_replies.map(item => `
+            <button class="kr-btn" onclick="sendKr('${item.id}')">
+              <div>
+                <div class="kr-text">${item.kr}</div>
+                <div class="vi-text">${item.vi}</div>
+              </div>
+              <span class="btn btn-blue" style="padding: 5px 10px; font-size: 12px;">Gửi Chat</span>
+            </button>
+          `).join('');
+
+          const cfg = data.config;
+          document.getElementById('k-attack').value = cfg.keys.attack;
+          document.getElementById('k-jump').value = cfg.keys.jump;
+          document.getElementById('k-dash').value = cfg.keys.dash;
+          document.getElementById('k-loot').value = cfg.keys.loot;
+          document.getElementById('k-b1').value = cfg.keys.buff_1;
+          document.getElementById('k-b2').value = cfg.keys.buff_2;
+          document.getElementById('th-buff').value = cfg.thresholds.buff_interval_sec;
+          document.getElementById('hk-start').value = (cfg.hotkeys || {}).start || 'F1';
+          document.getElementById('hk-stop').value = (cfg.hotkeys || {}).stop || 'F2';
+          document.getElementById('th-anim').value = cfg.thresholds.attack_anim_sec ?? 0.5;
+          document.getElementById('th-retreat').value = cfg.thresholds.retreat_target_px ?? 220;
+          document.getElementById('th-gap').value = cfg.thresholds.dash_gap_sec ?? 0.12;
+          document.getElementById('th-minpx').value = cfg.thresholds.min_attack_dist_px ?? 120;
+          document.getElementById('th-maxpx').value = cfg.thresholds.max_attack_dist_px ?? 430;
+          document.getElementById('th-dwell').value = cfg.thresholds.tier_dwell_sec ?? 25;
+          document.getElementById('th-nomob').value = cfg.thresholds.no_mob_dwell_sec ?? 6;
+          document.getElementById('th-lockplat').checked = cfg.thresholds.auto_lock_platform !== false;
+          document.getElementById('th-escapeisland').checked = cfg.thresholds.auto_escape_island !== false;
+          document.getElementById('th-minx').value = cfg.thresholds.patrol_min_x;
+          document.getElementById('th-maxx').value = cfg.thresholds.patrol_max_x;
+          document.getElementById('th-redstranger').checked = !!cfg.thresholds.red_is_stranger;
+          document.getElementById('mm-x').value = cfg.minimap_roi.x;
+          document.getElementById('mm-y').value = cfg.minimap_roi.y;
+          document.getElementById('mm-w').value = cfg.minimap_roi.w;
+          document.getElementById('mm-h').value = cfg.minimap_roi.h;
+          document.getElementById('tg-token').value = cfg.telegram.bot_token || '';
+          document.getElementById('tg-chat').value = cfg.telegram.chat_id || '';
+          configLoaded = true;
+        }
+      } catch (e) {}
+    }
+
+    let captchaBeepTimer = null;
+    let captchaAudioCtx = null;
+    function playDoubleBeep() {
+      try {
+        if (!captchaAudioCtx) captchaAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (captchaAudioCtx.state === 'suspended') captchaAudioCtx.resume();
+        [0, 0.24].forEach(offset => {
+          const osc = captchaAudioCtx.createOscillator();
+          const gain = captchaAudioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = 1650;
+          gain.gain.value = 0.18;
+          osc.connect(gain);
+          gain.connect(captchaAudioCtx.destination);
+          const t0 = captchaAudioCtx.currentTime + offset;
+          osc.start(t0);
+          osc.stop(t0 + 0.16);
+        });
+      } catch (e) {}
+    }
+    function startWebCaptchaBeep() {
+      if (captchaBeepTimer) return;
+      playDoubleBeep();
+      captchaBeepTimer = setInterval(playDoubleBeep, 700);
+    }
+    function stopWebCaptchaBeep() {
+      if (captchaBeepTimer) {
+        clearInterval(captchaBeepTimer);
+        captchaBeepTimer = null;
+      }
+    }
+
+    let learnMode = false;
+    let dragStart = null;
+    function toggleLearn() {
+      learnMode = !learnMode;
+      document.getElementById('learn-btn').innerText = learnMode ? '✅ Đang HỌC QUÁI: kéo khung trên ảnh (bấm lại để thoát)' : '📸 Học Quái (đóng băng hình, kéo khung ôm sát 1 con quái)';
+      document.getElementById('learn-hint').innerText = learnMode ? 'Hình đang đóng băng. Hãy bấm giữ chuột và kéo khung ôm sát 1 con quái.' : '';
+      document.getElementById('sel-box').style.display = 'none';
+      const liveCanvas = document.getElementById('live-stream-canvas');
+      const liveImg = document.getElementById('live-preview');
+      if (learnMode && isDirectVideoStream) {
+        try {
+          liveImg.src = liveCanvas.toDataURL('image/jpeg', 0.92);
+        } catch (_) {}
+        liveCanvas.style.display = 'none';
+        liveImg.style.display = 'block';
+      } else if (!learnMode) {
+        if (isDirectVideoStream) {
+          liveCanvas.style.display = 'block';
+          liveImg.style.display = 'none';
+        } else {
+          refreshPreview();
+        }
+      }
+    }
+    function imgFraction(ev) {
+      const img = document.getElementById('live-preview');
+      const r = img.getBoundingClientRect();
+      const nw = img.naturalWidth || 1280, nh = img.naturalHeight || 720;
+      const scale = Math.min(r.width / nw, r.height / nh);
+      const cw = nw * scale, ch = nh * scale;
+      const ox = r.left + (r.width - cw) / 2, oy = r.top + (r.height - ch) / 2;
+      return { fx: Math.max(0, Math.min(1, (ev.clientX - ox) / cw)), fy: Math.max(0, Math.min(1, (ev.clientY - oy) / ch)), px: ev.clientX, py: ev.clientY };
+    }
+    (function setupLearn() {
+      const img = document.getElementById('live-preview');
+      const box = document.getElementById('sel-box');
+      img.addEventListener('mousedown', ev => { if (!learnMode) return; ev.preventDefault(); dragStart = imgFraction(ev); });
+      window.addEventListener('mousemove', ev => {
+        if (!learnMode || !dragStart) return;
+        const pr = img.parentElement.getBoundingClientRect();
+        const x0 = Math.min(dragStart.px, ev.clientX) - pr.left, y0 = Math.min(dragStart.py, ev.clientY) - pr.top;
+        box.style.display = 'block';
+        box.style.left = x0 + 'px'; box.style.top = y0 + 'px';
+        box.style.width = Math.abs(ev.clientX - dragStart.px) + 'px'; box.style.height = Math.abs(ev.clientY - dragStart.py) + 'px';
+      });
+      window.addEventListener('mouseup', async ev => {
+        if (!learnMode || !dragStart) return;
+        const end = imgFraction(ev); const st = dragStart; dragStart = null;
+        const res = await fetch('/api/learn_mob', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fx0: st.fx, fy0: st.fy, fx1: end.fx, fy1: end.fy, name: 'mob' }) });
+        const j = await res.json();
+        document.getElementById('learn-hint').innerText = j.ok ? '✅ Đã lưu mẫu quái! Kéo thêm mẫu khác (quái ở tư thế khác) hoặc bấm lại nút để thoát.' : '⚠️ Khung quá nhỏ, kéo lại ôm sát con quái.';
+        box.style.display = 'none';
+        fetchStatus();
+      });
+    })();
+    async function clearMobs() {
+      if (!confirm('Xóa toàn bộ mẫu quái của map này?')) return;
+      await fetch('/api/clear_mobs', { method: 'POST' });
+      fetchStatus();
+    }
+
+    let previewLoading = false;
+    let previewFpsCount = 0;
+    let previewFpsLastTime = performance.now();
+
+    function refreshPreview() {
+      if (learnMode || previewLoading || isDirectVideoStream) return;
+      previewLoading = true;
+      const img = document.getElementById('live-preview');
+      const nextUrl = '/api/preview.jpg?t=' + performance.now();
+      const preloader = new Image();
+      preloader.onload = () => {
+        if (!learnMode && !isDirectVideoStream) {
+          img.src = nextUrl;
+          previewFpsCount++;
+          const now = performance.now();
+          if (now - previewFpsLastTime >= 1000) {
+            const fps = Math.round((previewFpsCount * 1000) / (now - previewFpsLastTime));
+            const badge = document.getElementById('fps-badge');
+            if (badge) badge.innerText = `⚡ LIVE ${fps} FPS`;
+            previewFpsCount = 0;
+            previewFpsLastTime = now;
+          }
+        }
+        previewLoading = false;
+        if (!learnMode && !isDirectVideoStream) {
+          setTimeout(refreshPreview, 18);
+        }
+      };
+      preloader.onerror = () => {
+        previewLoading = false;
+        if (!learnMode && !isDirectVideoStream) {
+          setTimeout(refreshPreview, 120);
+        }
+      };
+      preloader.src = nextUrl;
+    }
+
+    async function setResolution(res) {
+      await fetch('/api/set_resolution', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resolution: res })
+      });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function startAuto(src = 'web') {
+      await fetch('/api/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: src })
+      });
+      fetchStatus();
+    }
+
+    async function stopAuto(src = 'web') {
+      await fetch('/api/stop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: src })
+      });
+      fetchStatus();
+    }
+
+    window.addEventListener('keydown', ev => {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      const hkStart = (document.getElementById('hk-start')?.value || 'F1').trim().toUpperCase();
+      const hkStop = (document.getElementById('hk-stop')?.value || 'F2').trim().toUpperCase();
+      const k = (ev.key || '').toUpperCase();
+      if (k === hkStart) {
+        ev.preventDefault();
+        startAuto('hotkey');
+      } else if (k === hkStop) {
+        ev.preventDefault();
+        stopAuto('hotkey');
+      }
+    });
+
+    async function testHw(action) {
+      await fetch('/api/test_hw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      fetchStatus();
+    }
+
+    function testKey(key) {
+      setTimeout(async () => {
+        await fetch('/api/test_hw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'TEST_KEY', key })
+        });
+        fetchStatus();
+      }, 2000);
+    }
+
+    async function testHw2(action, dir) {
+      await fetch('/api/test_hw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, dir, delay: 3 }) });
+      fetchStatus();
+    }
+
+    async function reconnectHw() {
+      await fetch('/api/reconnect_hw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      fetchStatus();
+    }
+
+    async function saveCloudBackup() {
+      const email = (document.getElementById('cloud-email')?.value || '').trim();
+      const r = await fetch('/api/cloud/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const d = await r.json();
+      const el = document.getElementById('cloud-status');
+      if (el && d.ok) {
+        el.textContent = `☁️ Đã lưu Cloud (${d.saved_at})`;
+      }
+      fetchStatus();
+    }
+
+    async function restoreCloudBackup() {
+      const r = await fetch('/api/cloud/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}'
+      });
+      const d = await r.json();
+      const el = document.getElementById('cloud-status');
+      if (el && d.ok) {
+        el.textContent = `📥 Đã khôi phục (${d.saved_at})`;
+      }
+      fetchStatus();
+    }
+
+    async function sendKr(id) {
+      setTimeout(async () => {
+        await fetch('/api/quick_reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        fetchStatus();
+      }, 1200);
+    }
+
+    async function clickGrid(cell) {
+      await fetch('/api/click_grid', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cell })
+      });
+      fetchStatus();
+    }
+
+    async function saveConfig() {
+      const payload = {
+        keys: {
+          attack: document.getElementById('k-attack').value.trim(),
+          jump: document.getElementById('k-jump').value.trim(),
+          dash: document.getElementById('k-dash').value.trim(),
+          loot: document.getElementById('k-loot').value.trim(),
+          buff_1: document.getElementById('k-b1').value.trim(),
+          buff_2: document.getElementById('k-b2').value.trim(),
+        },
+        hotkeys: {
+          start: document.getElementById('hk-start').value.trim() || 'F1',
+          stop: document.getElementById('hk-stop').value.trim() || 'F2',
+        },
+        thresholds: {
+          attack_anim_sec: Number(document.getElementById('th-anim').value),
+          retreat_target_px: Number(document.getElementById('th-retreat').value),
+          dash_gap_sec: Number(document.getElementById('th-gap').value),
+          buff_interval_sec: Number(document.getElementById('th-buff').value),
+          min_attack_dist_px: Number(document.getElementById('th-minpx').value),
+          max_attack_dist_px: Number(document.getElementById('th-maxpx').value),
+          tier_dwell_sec: Number(document.getElementById('th-dwell').value),
+          no_mob_dwell_sec: Number(document.getElementById('th-nomob').value),
+          auto_lock_platform: document.getElementById('th-lockplat').checked,
+          auto_escape_island: document.getElementById('th-escapeisland').checked,
+          patrol_min_x: Number(document.getElementById('th-minx').value),
+          patrol_max_x: Number(document.getElementById('th-maxx').value),
+          red_is_stranger: document.getElementById('th-redstranger').checked,
+        },
+        minimap_roi: {
+          x: Number(document.getElementById('mm-x').value),
+          y: Number(document.getElementById('mm-y').value),
+          w: Number(document.getElementById('mm-w').value),
+          h: Number(document.getElementById('mm-h').value),
+        },
+        telegram: {
+          bot_token: document.getElementById('tg-token').value.trim(),
+          chat_id: document.getElementById('tg-chat').value.trim(),
+          enabled: Boolean(document.getElementById('tg-token').value.trim()),
+        }
+      };
+      await fetch('/api/save_config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      fetchStatus();
+    }
+
+    async function scanMap() {
+      await fetch('/api/scan_map', { method: 'POST' });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function resetMapPreset() {
+      await fetch('/api/reset_map_preset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ map_id: document.getElementById('map-select').value }) });
+      configLoaded = false;
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function setFarmMode(mode) {
+      await fetch('/api/set_farm_mode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ farm_mode: mode })
+      });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function selectMap(mapId) {
+      await fetch('/api/select_map', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ map_id: mapId })
+      });
+      configLoaded = false;
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function createNewMap() {
+      const name = prompt('Nhập tên Map mới (ví dụ: Bãi Zombie Tầng 2, Hầm Mỏ 1...):');
+      if (!name) return;
+      const mapId = 'map_' + Date.now();
+      await fetch('/api/select_map', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ map_id: mapId, map_name: name })
+      });
+      await fetch('/api/scan_map', { method: 'POST' });
+      configLoaded = false;
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function setFarmZone() {
+      const fz = {
+        x1: Number(document.getElementById('z-x1').value),
+        x2: Number(document.getElementById('z-x2').value),
+        y1: Number(document.getElementById('z-y1').value),
+        y2: Number(document.getElementById('z-y2').value),
+      };
+      await fetch('/api/update_zones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ farm_zone: fz })
+      });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function addObstacle() {
+      const ob = {
+        x1: Number(document.getElementById('z-x1').value),
+        x2: Number(document.getElementById('z-x2').value),
+        y1: Number(document.getElementById('z-y1').value),
+        y2: Number(document.getElementById('z-y2').value),
+      };
+      await fetch('/api/update_zones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ add_obstacle: ob })
+      });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    async function clearZones() {
+      await fetch('/api/update_zones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clear_zones: true })
+      });
+      fetchStatus();
+      refreshPreview();
+    }
+
+    initGrid();
+    fetchStatus();
+    refreshPreview();
+    setInterval(fetchStatus, 300);
+  </script>
+</body>
+</html>

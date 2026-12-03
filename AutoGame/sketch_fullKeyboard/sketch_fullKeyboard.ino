@@ -4,7 +4,11 @@ String inputString = "";
 
 void setup() {
   Serial.begin(9600);
-  while (!Serial);
+  
+  // Chờ Serial kết nối (tối đa 3 giây)
+  unsigned long startMillis = millis();
+  while (!Serial && (millis() - startMillis < 3000));
+
   Keyboard.begin();
   Serial.println("Ready.");
 }
@@ -15,7 +19,7 @@ void loop() {
     if (c == '\n') {
       handleInput(inputString);
       inputString = "";
-    } else {
+    } else if (c != '\r') {
       inputString += c;
     }
   }
@@ -29,50 +33,79 @@ void handleInput(String cmd) {
   cmd.trim();
   cmd.toUpperCase();
 
-  handleSingleKey(cmd);
+  if (cmd.length() == 0) return;
+
+  handleCommand(cmd);
 
   Serial.print("OK: ");
   Serial.println(cmd);
 }
 
-void handleSingleKey(String cmd) {
-  
-  // ======================
-  // MAPLE JUMP COMMANDS
-  // ======================
+// Chuyển chuỗi tên phím sang mã Keyboard.h
+uint8_t getKeyCode(String k) {
+  if (k == "LEFT")  return KEY_LEFT_ARROW;
+  if (k == "RIGHT") return KEY_RIGHT_ARROW;
+  if (k == "UP")    return KEY_UP_ARROW;
+  if (k == "DOWN")  return KEY_DOWN_ARROW;
 
-  if (cmd == "JUMP_LEFT")      { jumpWithKey(KEY_LEFT_ARROW);  return; }
-  if (cmd == "JUMP_RIGHT")     { jumpWithKey(KEY_RIGHT_ARROW); return; }
-  if (cmd == "JUMP_UP")        { jumpWithKey(KEY_UP_ARROW);    return; }
-  if (cmd == "JUMP_DOWN")      { jumpWithKey(KEY_DOWN_ARROW);  return; }
+  if (k == "SPACE") return ' ';
+  if (k == "ENTER") return KEY_RETURN;
+  if (k == "ESC")   return KEY_ESC;
+  if (k == "TAB")   return KEY_TAB;
+  if (k == "LSHIFT" || k == "SHIFT") return KEY_LEFT_SHIFT;
+  if (k == "LCTRL"  || k == "CTRL")  return KEY_LEFT_CTRL;
+  if (k == "LALT"   || k == "ALT")   return KEY_LEFT_ALT;
 
-  // ======================
-  // NORMAL SINGLE KEY
-  // ======================
+  // F1 - F12
+  if (k.startsWith("F") && k.length() <= 3) {
+    int f = k.substring(1).toInt();
+    if (f >= 1 && f <= 12) {
+      return KEY_F1 + (f - 1);
+    }
+  }
 
-  if (cmd.length() == 1 && isPrintable(cmd.charAt(0))) {
-    Keyboard.press(cmd.charAt(0));
-    delay(30);
-    Keyboard.release(cmd.charAt(0));
+  // Ký tự đơn (chuyển về chữ thường để tránh bị tự ép phím Shift)
+  if (k.length() == 1) {
+    char ch = k.charAt(0);
+    return (uint8_t)tolower(ch);
+  }
+
+  return 0;
+}
+
+void handleCommand(String cmd) {
+  // 1. Nhả toàn bộ phím an toàn
+  if (cmd == "RELEASE_ALL") {
+    Keyboard.releaseAll();
     return;
   }
 
-  if (cmd == "LEFT")  { pressQuick(KEY_LEFT_ARROW); return; }
-  if (cmd == "RIGHT") { pressQuick(KEY_RIGHT_ARROW); return; }
-  if (cmd == "UP")    { pressQuick(KEY_UP_ARROW); return; }
-  if (cmd == "DOWN")  { pressQuick(KEY_DOWN_ARROW); return; }
+  // 2. Các lệnh Jump đặc thù của MapleStory
+  if (cmd == "JUMP_LEFT" || cmd == "JUMP_LEFT_SUNG")   { jumpWithKey(KEY_LEFT_ARROW);  return; }
+  if (cmd == "JUMP_RIGHT" || cmd == "JUMP_RIGHT_SUNG") { jumpWithKey(KEY_RIGHT_ARROW); return; }
+  if (cmd == "JUMP_UP")                                { jumpWithKey(KEY_UP_ARROW);    return; }
+  if (cmd == "JUMP_DOWN")                              { jumpWithKey(KEY_DOWN_ARROW);  return; }
 
-  if (cmd == "SPACE") { pressQuick(' '); return; }
-  if (cmd == "ENTER") { pressQuick(KEY_RETURN); return; }
-  if (cmd == "ESC")   { pressQuick(KEY_ESC); return; }
-  if (cmd == "TAB")   { pressQuick(KEY_TAB); return; }
+  // 3. Lệnh giữ phím (KeyDown) từ Record Macro: Ví dụ "LEFT_DOWN", "W_DOWN"
+  if (cmd.endsWith("_DOWN")) {
+    String keyName = cmd.substring(0, cmd.length() - 5);
+    uint8_t code = getKeyCode(keyName);
+    if (code != 0) Keyboard.press(code);
+    return;
+  }
 
-  // F-keys
-  if (cmd.startsWith("F")) {
-    int f = cmd.substring(1).toInt();
-    if (f >= 1 && f <= 12) {
-      pressQuick(KEY_F1 + (f - 1));
-    }
+  // 4. Lệnh nhả phím (KeyUp) từ Record Macro: Ví dụ "LEFT_UP", "W_UP"
+  if (cmd.endsWith("_UP")) {
+    String keyName = cmd.substring(0, cmd.length() - 3);
+    uint8_t code = getKeyCode(keyName);
+    if (code != 0) Keyboard.release(code);
+    return;
+  }
+
+  // 5. Nhấn phím đơn thông thường (Quick tap)
+  uint8_t code = getKeyCode(cmd);
+  if (code != 0) {
+    pressQuick(code);
     return;
   }
 }
@@ -83,7 +116,6 @@ void handleSingleKey(String cmd) {
 // ==========================
 
 void jumpWithKey(uint8_t arrowKey) {
-
   Keyboard.press(arrowKey);
   delay(50);
 
