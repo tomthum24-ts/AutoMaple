@@ -66,8 +66,14 @@ namespace AutoGame
             lblT2Rounds = new Label();
             numT2Rounds = new NumericUpDown();
             lblTwoPointInfo = new Label();
+            labelAtkCount = new Label();
+            numAtkMin = new NumericUpDown();
+            labelAtkDash = new Label();
+            numAtkMax = new NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numT2Rounds).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numAtkMin).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numAtkMax).BeginInit();
             SuspendLayout();
             // 
             // labelMap
@@ -441,26 +447,70 @@ namespace AutoGame
             // labelAttackKey
             // 
             labelAttackKey.AutoSize = true;
-            labelAttackKey.Location = new Point(488, 274);
+            labelAttackKey.Location = new Point(486, 274);
             labelAttackKey.Name = "labelAttackKey";
-            labelAttackKey.Size = new Size(68, 15);
+            labelAttackKey.Size = new Size(38, 15);
             labelAttackKey.TabIndex = 20;
-            labelAttackKey.Text = "Phím đánh:";
+            labelAttackKey.Text = "Phím:";
             // 
             // txtAttackKey
             // 
-            txtAttackKey.Location = new Point(560, 271);
+            txtAttackKey.Location = new Point(526, 271);
             txtAttackKey.Name = "txtAttackKey";
-            txtAttackKey.Size = new Size(40, 23);
+            txtAttackKey.Size = new Size(32, 23);
             txtAttackKey.TabIndex = 21;
             txtAttackKey.Text = "w";
             txtAttackKey.TextAlign = HorizontalAlignment.Center;
+            // 
+            // labelAtkCount
+            // 
+            labelAtkCount.AutoSize = true;
+            labelAtkCount.Location = new Point(563, 274);
+            labelAtkCount.Name = "labelAtkCount";
+            labelAtkCount.Size = new Size(42, 15);
+            labelAtkCount.TabIndex = 38;
+            labelAtkCount.Text = "Số lần:";
+            // 
+            // numAtkMin
+            // 
+            numAtkMin.Location = new Point(608, 271);
+            numAtkMin.Maximum = new decimal(new int[] { 15, 0, 0, 0 });
+            numAtkMin.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numAtkMin.Name = "numAtkMin";
+            numAtkMin.Size = new Size(36, 23);
+            numAtkMin.TabIndex = 39;
+            numAtkMin.Value = new decimal(new int[] { 3, 0, 0, 0 });
+            numAtkMin.ValueChanged += numAtkRange_ValueChanged;
+            // 
+            // labelAtkDash
+            // 
+            labelAtkDash.AutoSize = true;
+            labelAtkDash.Location = new Point(645, 274);
+            labelAtkDash.Name = "labelAtkDash";
+            labelAtkDash.Size = new Size(10, 15);
+            labelAtkDash.TabIndex = 40;
+            labelAtkDash.Text = "-";
+            // 
+            // numAtkMax
+            // 
+            numAtkMax.Location = new Point(656, 271);
+            numAtkMax.Maximum = new decimal(new int[] { 15, 0, 0, 0 });
+            numAtkMax.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numAtkMax.Name = "numAtkMax";
+            numAtkMax.Size = new Size(36, 23);
+            numAtkMax.TabIndex = 41;
+            numAtkMax.Value = new decimal(new int[] { 5, 0, 0, 0 });
+            numAtkMax.ValueChanged += numAtkRange_ValueChanged;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(700, 468);
+            Controls.Add(numAtkMax);
+            Controls.Add(labelAtkDash);
+            Controls.Add(numAtkMin);
+            Controls.Add(labelAtkCount);
             Controls.Add(lblTwoPointInfo);
             Controls.Add(numT2Rounds);
             Controls.Add(lblT2Rounds);
@@ -504,6 +554,8 @@ namespace AutoGame
             Text = "AutoMaple - Hardware Keyboard Bot";
             ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ((System.ComponentModel.ISupportInitialize)numT2Rounds).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numAtkMin).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numAtkMax).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -548,5 +600,9 @@ namespace AutoGame
         private Label lblT2Rounds;
         private NumericUpDown numT2Rounds;
         private Label lblTwoPointInfo;
+        private Label labelAtkCount;
+        private NumericUpDown numAtkMin;
+        private Label labelAtkDash;
+        private NumericUpDown numAtkMax;
     }
 }

@@ -11,6 +11,12 @@ namespace AutoGame
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
+        [DllImport("user32.dll")]
+        private static extern bool IsWindow(IntPtr hWnd);
+
+        private static IntPtr cachedGameHwnd = IntPtr.Zero;
+        private static DateTime lastWindowSearchTime = DateTime.MinValue;
+
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT
         {
@@ -37,13 +43,29 @@ namespace AutoGame
 
         public static IntPtr FindGameWindow()
         {
+            // Cache HWND cửa sổ game để tránh gọi Process.GetProcesses() tốn ~250-350ms mỗi lần!
+            if (cachedGameHwnd != IntPtr.Zero && IsWindow(cachedGameHwnd))
+            {
+                return cachedGameHwnd;
+            }
+
+            if ((DateTime.Now - lastWindowSearchTime).TotalSeconds < 3.0)
+            {
+                return IntPtr.Zero;
+            }
+            lastWindowSearchTime = DateTime.Now;
+
             string[] knownProcesses = { "MapleStory", "Maple", "Game", "Artale", "DreamMS", "Kaizen", "MapleLegends", "MapleRoyals", "HeavenMS", "Ares", "Windia", "MapleStoryWorlds", "MSW", "Client" };
             foreach (var name in knownProcesses)
             {
                 var procs = Process.GetProcessesByName(name);
                 foreach (var p in procs)
                 {
-                    if (p.MainWindowHandle != IntPtr.Zero) return p.MainWindowHandle;
+                    if (p.MainWindowHandle != IntPtr.Zero)
+                    {
+                        cachedGameHwnd = p.MainWindowHandle;
+                        return cachedGameHwnd;
+                    }
                 }
             }
 
@@ -60,12 +82,14 @@ namespace AutoGame
                          p.MainWindowTitle.Contains("메이플랜드") ||
                          p.MainWindowTitle.Contains("메이플스토리")))
                     {
-                        return p.MainWindowHandle;
+                        cachedGameHwnd = p.MainWindowHandle;
+                        return cachedGameHwnd;
                     }
                 }
                 catch { }
             }
 
+            cachedGameHwnd = IntPtr.Zero;
             return IntPtr.Zero;
         }
 

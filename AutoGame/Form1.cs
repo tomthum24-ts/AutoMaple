@@ -101,6 +101,8 @@ namespace AutoGame
 
             twoPointConfig = TwoPointLoopConfig.Load();
             numT2Rounds.Value = Math.Clamp(twoPointConfig.Tier2Rounds, 1, 10);
+            numAtkMin.Value = Math.Clamp(twoPointConfig.AttackMinHits, 1, 15);
+            numAtkMax.Value = Math.Clamp(Math.Max(twoPointConfig.AttackMinHits, twoPointConfig.AttackMaxHits), 1, 15);
             RefreshTwoPointInfoLabel();
 
             // Hiển thị tọa độ Minimap LIVE mỗi 450ms khi đang chờ để bạn kiểm tra chấm vàng trước khi bấm F7/F8
@@ -277,6 +279,20 @@ namespace AutoGame
         private void numT2Rounds_ValueChanged(object? sender, EventArgs e)
         {
             twoPointConfig.Tier2Rounds = (int)numT2Rounds.Value;
+            twoPointConfig.Save();
+        }
+
+        private void numAtkRange_ValueChanged(object? sender, EventArgs e)
+        {
+            int minH = (int)numAtkMin.Value;
+            int maxH = (int)numAtkMax.Value;
+            if (maxH < minH)
+            {
+                maxH = minH;
+                numAtkMax.Value = maxH;
+            }
+            twoPointConfig.AttackMinHits = minH;
+            twoPointConfig.AttackMaxHits = maxH;
             twoPointConfig.Save();
         }
 
@@ -890,6 +906,8 @@ namespace AutoGame
                 int buffInterval = 120;
                 bool captchaAlarm = true;
                 string atkKey = "w";
+                int atkMinHits = 3;
+                int atkMaxHits = 5;
 
                 this.Invoke(() =>
                 {
@@ -900,6 +918,8 @@ namespace AutoGame
                     captchaAlarm = chkCaptchaAlarm.Checked;
                     atkKey = txtAttackKey.Text.Trim();
                     if (string.IsNullOrEmpty(atkKey)) atkKey = "w";
+                    atkMinHits = (int)numAtkMin.Value;
+                    atkMaxHits = Math.Max(atkMinHits, (int)numAtkMax.Value);
                 });
 
                 combatEngine.AttackKey = atkKey;
@@ -943,24 +963,28 @@ namespace AutoGame
                         }
 
                         // ====================================================
-                        // BƯỚC 1: JUMP_LEFT SANG TRÁI TỚI ĐÚNG ĐIỂM JUMP_UP (F7) + NHẶT ĐỒ
-                        // (Dùng tolerancePct = 1.8f để bắt buộc đi tới sát hoặc vừa chạm F7, KHÔNG dừng non trước 5%!)
+                        // BƯỚC 1: JUMP_LEFT SANG TRÁI TỚI ĐÚNG ĐIỂM JUMP_UP (F7) + ĐÁNH THEO CẤU HÌNH (3-5 cái)
                         // ====================================================
                         if (useMinimapCoords)
                         {
-                            MoveFastAndAttackToX(port, upX, atkLower, hitsPerJump: 1, tolerancePct: 1.8f, $"⬅️ Vòng {cycle}: Về điểm JUMP_UP ({upX:F0}%)", rand);
+                            MoveFastAndAttackToX(port, upX, atkLower, atkMinHits, atkMaxHits, tolerancePct: 1.8f, $"⬅️ Vòng {cycle}: Về điểm JUMP_UP ({upX:F0}%)", rand);
                         }
                         else
                         {
                             for (int s = 1; s <= fallbackJumps; s++)
                             {
                                 if (isCancelled) break;
-                                UpdateRadarHUD($"HUD: [⬅️ Vòng {cycle}] JUMP_LEFT ({s}/{fallbackJumps}) về điểm JUMP_UP...");
-                                UpdateStatus($"⬅️ JUMP_LEFT {s}/{fallbackJumps} + {atkLower}");
+                                int hits = rand.Next(atkMinHits, atkMaxHits + 1);
+                                UpdateRadarHUD($"HUD: [⬅️ Vòng {cycle}] JUMP_LEFT ({s}/{fallbackJumps}) + {atkLower}x{hits}...");
+                                UpdateStatus($"⬅️ JUMP_LEFT {s}/{fallbackJumps} + {atkLower}x{hits}");
                                 port.WriteLine("JUMP_LEFT");
-                                Thread.Sleep(rand.Next(175, 220));
-                                port.WriteLine(atkLower);
-                                Thread.Sleep(rand.Next(130, 165));
+                                Thread.Sleep(rand.Next(50, 75));
+                                for (int h = 0; h < hits; h++)
+                                {
+                                    if (isCancelled) break;
+                                    port.WriteLine(atkLower);
+                                    Thread.Sleep(rand.Next(165, 195));
+                                }
                             }
                         }
 
@@ -994,22 +1018,22 @@ namespace AutoGame
                                     string fixJump = adx > 0 ? "JUMP_RIGHT" : "JUMP_LEFT";
                                     UpdateStatus($"🛡️ Chưa sát F7 (X={ax:F1}% -> {upX:F1}%) -> {fixJump} vào đúng điểm nhảy!");
                                     port.WriteLine(fixJump);
-                                    Thread.Sleep(rand.Next(180, 225));
+                                    Thread.Sleep(rand.Next(55, 80));
                                 }
                             }
 
-                            // Gửi JUMP_UP + 4 nhịp UP gọn nhanh (không đứng khựng lâu!)
+                            // Gửi JUMP_UP + 2 nhịp UP siêu tốc!
                             UpdateRadarHUD($"HUD: [⬆️ JUMP_UP] Điểm F7 ({upX:F1}%) -> Nhảy lên T2 (lần {upTry}/3)");
                             UpdateStatus($"⬆️ Tại F7 ({upX:F1}%) -> Gửi JUMP_UP lên tầng trên!");
                             port.WriteLine("JUMP_UP");
-                            Thread.Sleep(130);
+                            Thread.Sleep(60);
 
                             bool movedUp = !hasFloorY;
-                            for (int u = 0; u < 4; u++)
+                            for (int u = 0; u < 2; u++)
                             {
                                 if (isCancelled) break;
                                 port.WriteLine("UP");
-                                Thread.Sleep(50);
+                                Thread.Sleep(30);
 
                                 if (hasFloorY && monsterDetector != null &&
                                     monsterDetector.GetPlayerMinimapPercentage(out _, out float cy, out _) &&
@@ -1030,20 +1054,20 @@ namespace AutoGame
                         if (isCancelled) break;
 
                         // ====================================================
-                        // BƯỚC 3: DI CHUYỂN SANG PHẢI (+ XẢ W x2) TỚI ĐIỂM JUMP_DOWN (F8)
+                        // BƯỚC 3: DI CHUYỂN SANG PHẢI (+ XẢ W THEO CẤU HÌNH 3-5 CÁI) TỚI ĐIỂM JUMP_DOWN (F8)
                         // ====================================================
                         if (useMinimapCoords)
                         {
                             for (int r = 1; r < t2Rounds; r++)
                             {
                                 if (isCancelled) break;
-                                MoveFastAndAttackToX(port, downX, atkLower, hitsPerJump: 2, tolerancePct: 2.5f, $"➡️ T2 Lượt {r}/{t2Rounds} -> Phải", rand);
+                                MoveFastAndAttackToX(port, downX, atkLower, atkMinHits, atkMaxHits, tolerancePct: 2.5f, $"➡️ T2 Lượt {r}/{t2Rounds} -> Phải", rand);
                                 if (isCancelled) break;
-                                MoveFastAndAttackToX(port, upX, atkLower, hitsPerJump: 2, tolerancePct: 2.5f, $"⬅️ T2 Lượt {r}/{t2Rounds} -> Trái", rand);
+                                MoveFastAndAttackToX(port, upX, atkLower, atkMinHits, atkMaxHits, tolerancePct: 2.5f, $"⬅️ T2 Lượt {r}/{t2Rounds} -> Trái", rand);
                             }
 
                             if (isCancelled) break;
-                            MoveFastAndAttackToX(port, downX, atkLower, hitsPerJump: 2, tolerancePct: 2.5f, $"➡️ T2: Về điểm JUMP_DOWN ({downX:F0}%)", rand);
+                            MoveFastAndAttackToX(port, downX, atkLower, atkMinHits, atkMaxHits, tolerancePct: 2.5f, $"➡️ T2: Về điểm JUMP_DOWN ({downX:F0}%)", rand);
                         }
                         else
                         {
@@ -1053,14 +1077,17 @@ namespace AutoGame
                                 for (int s = 1; s <= fallbackJumps; s++)
                                 {
                                     if (isCancelled) break;
-                                    UpdateRadarHUD($"HUD: [➡️ T2 Lượt {r}/{t2Rounds}] JUMP_RIGHT ({s}/{fallbackJumps}) + Wx2...");
-                                    UpdateStatus($"➡️ JUMP_RIGHT {s}/{fallbackJumps} + {atkLower}x2");
+                                    int hits = rand.Next(atkMinHits, atkMaxHits + 1);
+                                    UpdateRadarHUD($"HUD: [➡️ T2 Lượt {r}/{t2Rounds}] JUMP_RIGHT ({s}/{fallbackJumps}) + {atkLower}x{hits}...");
+                                    UpdateStatus($"➡️ JUMP_RIGHT {s}/{fallbackJumps} + {atkLower}x{hits}");
                                     port.WriteLine("JUMP_RIGHT");
-                                    Thread.Sleep(rand.Next(175, 220));
-                                    port.WriteLine(atkLower);
-                                    Thread.Sleep(rand.Next(130, 165));
-                                    port.WriteLine(atkLower);
-                                    Thread.Sleep(rand.Next(130, 165));
+                                    Thread.Sleep(rand.Next(50, 75));
+                                    for (int h = 0; h < hits; h++)
+                                    {
+                                        if (isCancelled) break;
+                                        port.WriteLine(atkLower);
+                                        Thread.Sleep(rand.Next(165, 195));
+                                    }
                                 }
 
                                 if (r < t2Rounds)
@@ -1068,13 +1095,16 @@ namespace AutoGame
                                     for (int s = 1; s <= fallbackJumps; s++)
                                     {
                                         if (isCancelled) break;
-                                        UpdateRadarHUD($"HUD: [⬅️ T2 Lượt {r}/{t2Rounds}] JUMP_LEFT ({s}/{fallbackJumps}) + Wx2...");
+                                        int hits = rand.Next(atkMinHits, atkMaxHits + 1);
+                                        UpdateRadarHUD($"HUD: [⬅️ T2 Lượt {r}/{t2Rounds}] JUMP_LEFT ({s}/{fallbackJumps}) + {atkLower}x{hits}...");
                                         port.WriteLine("JUMP_LEFT");
-                                        Thread.Sleep(rand.Next(175, 220));
-                                        port.WriteLine(atkLower);
-                                        Thread.Sleep(rand.Next(130, 165));
-                                        port.WriteLine(atkLower);
-                                        Thread.Sleep(rand.Next(130, 165));
+                                        Thread.Sleep(rand.Next(50, 75));
+                                        for (int h = 0; h < hits; h++)
+                                        {
+                                            if (isCancelled) break;
+                                            port.WriteLine(atkLower);
+                                            Thread.Sleep(rand.Next(165, 195));
+                                        }
                                     }
                                 }
                             }
@@ -1092,14 +1122,14 @@ namespace AutoGame
                         UpdateRadarHUD($"HUD: [⬇️ JUMP_DOWN] Tại điểm F8 ({downX:F1}%) -> Đang gửi JUMP_DOWN!");
                         UpdateStatus($"⬇️ Tới điểm F8 -> Gửi JUMP_DOWN xuống Tầng dưới!");
                         port.WriteLine("JUMP_DOWN");
-                        Thread.Sleep(rand.Next(360, 440));
+                        Thread.Sleep(rand.Next(165, 210));
 
                         if (hasBeforeDownY && beforeDownY < 85.0f && monsterDetector != null &&
                             monsterDetector.GetPlayerMinimapPercentage(out _, out float afterDownY, out _) &&
                             (afterDownY - beforeDownY) < 6.0f)
                         {
                             port.WriteLine("JUMP_DOWN");
-                            Thread.Sleep(rand.Next(360, 440));
+                            Thread.Sleep(rand.Next(165, 210));
                         }
                     }
                 }
@@ -1229,16 +1259,17 @@ namespace AutoGame
                                 if (sweepDir == 1 && curX <= t2MinX) break;
                             }
 
-                            // 1. Nhảy lướt nhanh (Arduino jumpWithKey đã giữ 120ms -> chỉ chờ thêm ~175-225ms!)
+                            // 1. Nhảy lướt nhanh -> Xả chiêu W theo đúng cấu hình số lần đánh (mặc định 3-5 phát!)
+                            int t2Hits = rand.Next(atkMinHits, atkMaxHits + 1);
                             port.WriteLine(jumpCmd);
                             Thread.Sleep(rand.Next(175, 225));
 
-                            // 2. Xả chiêu W liên thanh 2 phát (đánh trúng cả quái T2 lẫn T1 bên dưới!)
-                            port.WriteLine(atkLower);
-                            Thread.Sleep(rand.Next(130, 165));
-                            if (isCancelled) break;
-                            port.WriteLine(atkLower);
-                            Thread.Sleep(rand.Next(130, 165));
+                            for (int h = 0; h < t2Hits; h++)
+                            {
+                                if (isCancelled) break;
+                                port.WriteLine(atkLower);
+                                Thread.Sleep(rand.Next(125, 160));
+                            }
 
                             // Nếu vừa đủ 1 phút giữa chừng -> ngắt sớm sang pha xuống nhặt đồ luôn
                             if (DateTime.Now >= nextLootTime) break;
@@ -1716,26 +1747,18 @@ namespace AutoGame
 
             if (curX < zoneMinX || curX > zoneMaxX)
             {
-                UpdateRadarHUD($"HUD: [🧭 NGOÀI VÙNG] X={curX:F1}% ngoài [{zoneMinX:F0}%..{zoneMaxX:F0}%] -> Lướt TRÁI x5 rồi PHẢI x3!");
-                UpdateStatus($"🧭 Ra khỏi vùng (X={curX:F1}%) -> Lướt 5 lần TRÁI rồi 3 lần PHẢI quay về khu vực...");
+                UpdateRadarHUD($"HUD: [🧭 NGOÀI VÙNG] X={curX:F1}% ngoài [{zoneMinX:F0}%..{zoneMaxX:F0}%] -> Lướt TRÁI x5!");
+                UpdateStatus($"🧭 Ra khỏi vùng (X={curX:F1}%) -> Lướt 5 lần sang TRÁI quay về khu vực...");
 
                 for (int i = 1; i <= 5; i++)
                 {
                     if (isCancelled) return true;
                     UpdateStatus($"🧭 Về vùng: Lướt TRÁI {i}/5 (JUMP_LEFT)...");
                     port.WriteLine("JUMP_LEFT");
-                    Thread.Sleep(rand.Next(180, 225));
+                    Thread.Sleep(rand.Next(65, 90));
                 }
 
-                for (int i = 1; i <= 3; i++)
-                {
-                    if (isCancelled) return true;
-                    UpdateStatus($"🧭 Về vùng: Lướt PHẢI {i}/3 (JUMP_RIGHT)...");
-                    port.WriteLine("JUMP_RIGHT");
-                    Thread.Sleep(rand.Next(180, 225));
-                }
-
-                UpdateStatus("✅ Đã quay về khu vực ban đầu (5 trái -> 3 phải)!");
+                UpdateStatus("✅ Đã lướt 5 lần sang TRÁI quay về khu vực ban đầu!");
                 return true;
             }
 
@@ -1752,7 +1775,8 @@ namespace AutoGame
             SerialPort port,
             float targetX,
             string atkLower,
-            int hitsPerJump,
+            int minHitsPerJump,
+            int maxHitsPerJump,
             float tolerancePct,
             string phaseLabel,
             Random rand)
@@ -1799,8 +1823,8 @@ namespace AutoGame
 
                 if (reached)
                 {
-                    // Đọc xác nhận thêm 1 khung hình sau 30ms để chắc chắn 100% đã tới đúng mốc (không phải nhiễu!)
-                    Thread.Sleep(30);
+                    // Đọc xác nhận thêm 1 khung hình sau 20ms để chắc chắn 100% đã tới đúng mốc (không phải nhiễu!)
+                    Thread.Sleep(20);
                     if (monsterDetector != null && monsterDetector.GetPlayerMinimapPercentage(out float c2x, out _, out _))
                     {
                         float dx2 = targetX - c2x;
@@ -1833,16 +1857,19 @@ namespace AutoGame
                 }
 
                 string dir = goingRight.Value ? "RIGHT" : "LEFT";
+                int hitsThisJump = rand.Next(Math.Max(0, minHitsPerJump), Math.Max(minHitsPerJump, maxHitsPerJump) + 1);
 
-                UpdateStatus($"{phaseLabel}: JUMP_{dir} + {atkLower}x{hitsPerJump} (X={curX:F1}% -> {targetX:F1}%)");
+                // Arduino jumpWithKey đã tự giữ 120ms -> chỉ chờ thêm 45-70ms là xả W siêu tốc!
+                // Giữa các nhịp đánh W giữ 165-195ms (+30ms Arduino = ~205ms/phát) vừa nhanh vừa đủ ra skill không bị nuốt!
+                UpdateStatus($"{phaseLabel}: JUMP_{dir} + {atkLower}x{hitsThisJump} (X={curX:F1}% -> {targetX:F1}%)");
                 port.WriteLine($"JUMP_{dir}");
-                Thread.Sleep(rand.Next(175, 220));
+                Thread.Sleep(rand.Next(45, 70));
 
-                for (int h = 0; h < hitsPerJump; h++)
+                for (int h = 0; h < hitsThisJump; h++)
                 {
                     if (isCancelled) return false;
                     port.WriteLine(atkLower);
-                    Thread.Sleep(rand.Next(125, 160));
+                    Thread.Sleep(h == hitsThisJump - 1 ? rand.Next(180, 210) : rand.Next(160, 190));
                 }
             }
 

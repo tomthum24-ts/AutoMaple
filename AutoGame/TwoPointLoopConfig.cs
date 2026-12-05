@@ -9,6 +9,8 @@ namespace AutoGame
         public float DownPointX { get; set; } = 80.0f;     // Tọa độ X% điểm JUMP_DOWN (ở Tầng trên)
         public float DownPointY { get; set; } = 55.0f;     // Tọa độ Y% Tầng trên lúc đứng ở điểm JUMP_DOWN
         public int Tier2Rounds { get; set; } = 1;          // 1 = vòng tròn liên tục; 2 = quét T2 đi-về 1 vòng thêm rồi mới xuống
+        public int AttackMinHits { get; set; } = 3;        // Số lần đánh tối thiểu sau mỗi lần JUMP_LEFT / JUMP_RIGHT
+        public int AttackMaxHits { get; set; } = 5;        // Số lần đánh tối đa sau mỗi lần JUMP_LEFT / JUMP_RIGHT
         public bool HasUpPoint { get; set; } = false;
         public bool HasDownPoint { get; set; } = false;
 
