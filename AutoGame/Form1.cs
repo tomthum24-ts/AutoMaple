@@ -43,6 +43,8 @@ namespace AutoGame
         private TwoPointLoopConfig twoPointConfig = TwoPointLoopConfig.Load();
         private bool isSubDialogOpen = false;
         private System.Windows.Forms.Timer? liveHudTimer;
+        private volatile bool isClosingForm = false;
+        private Thread? captchaWatchThread;
 
         public Form1()
         {
@@ -120,6 +122,9 @@ namespace AutoGame
                 }
             };
             liveHudTimer.Start();
+
+            // Luồng nền chuyên canh bảng Captcha "Prepare Transparent Shape Search" góc dưới-phải (mỗi 380ms, 0% lag bot!)
+            StartCaptchaWatcher();
 
             if (!IsAdministrator())
             {
@@ -330,8 +335,65 @@ namespace AutoGame
             catch { }
         }
 
+        private void StartCaptchaWatcher()
+        {
+            captchaWatchThread = new Thread(() =>
+            {
+                while (!isClosingForm)
+                {
+                    try
+                    {
+                        bool enabled = false;
+                        if (!this.IsDisposed && this.IsHandleCreated)
+                        {
+                            this.Invoke(() => enabled = chkCaptchaAlarm.Checked);
+                        }
+
+                        safetyRadar.CaptchaAlarmEnabled = enabled;
+
+                        if (enabled && monsterDetector != null)
+                        {
+                            if (safetyRadar.CheckCaptchaBottomRight(monsterDetector, out string detail))
+                            {
+                                // Nếu bot đang chạy -> lập tức DỪNG bot để bạn có đủ 3 giây xử lý Captcha!
+                                if (!isCancelled && !button1.Enabled)
+                                {
+                                    isCancelled = true;
+                                }
+
+                                if (!this.IsDisposed && this.IsHandleCreated)
+                                {
+                                    this.BeginInvoke(() =>
+                                    {
+                                        lblRadarHUD.ForeColor = Color.Red;
+                                        lblRadarHUD.Text = $"🚨🚨 CẢNH BÁO CAPCHA! ({detail}) — HÃY GIẢI NGAY!!";
+                                        lblStatus.ForeColor = Color.Red;
+                                        lblStatus.Text = $"🚨 ĐÃ DỪNG BOT & HÚ CÒI: Phát hiện bảng Prepare Transparent Shape Search!";
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+
+                    Thread.Sleep(380);
+                }
+            })
+            {
+                IsBackground = true
+            };
+            captchaWatchThread.Start();
+        }
+
+        private void btnTestAlarm_Click(object? sender, EventArgs e)
+        {
+            safetyRadar.TriggerAlarm("🔊 Test còi báo động Captcha thành công!", forcePlay: true);
+            UpdateStatus("🔊 Đang phát còi hú báo động Captcha thử nghiệm...");
+        }
+
         private void Form1_FormClosing(object? sender, FormClosingEventArgs e)
         {
+            isClosingForm = true;
             isCancelled = true;
             liveHudTimer?.Stop();
             liveHudTimer?.Dispose();
@@ -842,6 +904,8 @@ namespace AutoGame
             button1.Enabled = false;
             button3.Enabled = true;
             isCancelled = false;
+            lblRadarHUD.ForeColor = Color.DarkCyan;
+            lblStatus.ForeColor = Color.DarkSlateBlue;
 
             workerThread = new Thread(() => Run(portName, selectedProfile, loopCount, jumpCount))
             {

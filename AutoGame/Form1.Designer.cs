@@ -70,6 +70,7 @@ namespace AutoGame
             numAtkMin = new NumericUpDown();
             labelAtkDash = new Label();
             numAtkMax = new NumericUpDown();
+            btnTestAlarm = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numT2Rounds).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numAtkMin).BeginInit();
@@ -315,14 +316,25 @@ namespace AutoGame
             // chkCaptchaAlarm
             // 
             chkCaptchaAlarm.AutoSize = true;
-            chkCaptchaAlarm.Checked = false;
-            chkCaptchaAlarm.CheckState = CheckState.Unchecked;
+            chkCaptchaAlarm.Checked = true;
+            chkCaptchaAlarm.CheckState = CheckState.Checked;
             chkCaptchaAlarm.Location = new Point(365, 330);
             chkCaptchaAlarm.Name = "chkCaptchaAlarm";
-            chkCaptchaAlarm.Size = new Size(160, 19);
+            chkCaptchaAlarm.Size = new Size(182, 19);
             chkCaptchaAlarm.TabIndex = 27;
-            chkCaptchaAlarm.Text = "Còi hú Captcha / Bất thường";
+            chkCaptchaAlarm.Text = "Còi hú Captcha (Góc dưới-phải)";
             chkCaptchaAlarm.UseVisualStyleBackColor = true;
+            // 
+            // btnTestAlarm
+            // 
+            btnTestAlarm.BackColor = Color.MistyRose;
+            btnTestAlarm.Location = new Point(558, 326);
+            btnTestAlarm.Name = "btnTestAlarm";
+            btnTestAlarm.Size = new Size(80, 24);
+            btnTestAlarm.TabIndex = 42;
+            btnTestAlarm.Text = "🔊 Test Còi";
+            btnTestAlarm.UseVisualStyleBackColor = false;
+            btnTestAlarm.Click += btnTestAlarm_Click;
             // 
             // labelAiMap
             // 
@@ -507,6 +519,7 @@ namespace AutoGame
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(700, 468);
+            Controls.Add(btnTestAlarm);
             Controls.Add(numAtkMax);
             Controls.Add(labelAtkDash);
             Controls.Add(numAtkMin);
@@ -604,5 +617,6 @@ namespace AutoGame
         private NumericUpDown numAtkMin;
         private Label labelAtkDash;
         private NumericUpDown numAtkMax;
+        private Button btnTestAlarm;
     }
 }
